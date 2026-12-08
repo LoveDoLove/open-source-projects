@@ -24,16 +24,17 @@
           {
             "repo": "Veyra",
             "name": "Veyra",
-            "description": "Persistent engineering memory for coding agents. A DeepSeek Harness plugin that captures what the agent learned, keeps only what held up, and recalls it automatically. Local SQLite, no daemon, no API keys.",
+            "description": "Evidence-backed engineering memory and hybrid retrieval for coding agents. Works with Claude Code and DeepSeek Harness (DSH). Local SQLite, per-workspace isolation, read-time trust, zero runtime dependencies.",
             "html_url": "https://github.com/LoveDoLove/Veyra",
             "homepage": "https://www.npmjs.com/package/@lovedolove/veyra",
             "stargazers_count": 5,
             "forks_count": 1,
             "topics": [
               "agent-memory",
-              "ai-agents",
               "call-graph",
               "causal-knowledge",
+              "claude-code",
+              "claude-code-plugin",
               "code-intelligence",
               "coding-agents",
               "context-engineering",
@@ -44,12 +45,13 @@
               "hybrid-search",
               "llm-memory",
               "local-first",
-              "nodejs",
+              "mcp",
+              "mcp-server",
               "project-memory",
               "rag",
               "sqlite"
             ],
-            "updated_at": "2026-11-14T18:13:42Z"
+            "updated_at": "2026-12-06T07:52:46Z"
           },
           {
             "repo": "dsh-codebase-memory-mcp",
@@ -87,7 +89,7 @@
             "description": "DeepSeek Harness plugin for token efficiency. Trims oversized tool output, folds grep results, and adds optional RTK compaction, prompt shaping, and local responses.",
             "html_url": "https://github.com/LoveDoLove/dsh-token-saver",
             "homepage": "https://github.com/LoveDoLove/dsh-token-saver",
-            "stargazers_count": 2,
+            "stargazers_count": 3,
             "forks_count": 0,
             "topics": [
               "context-management",
@@ -102,34 +104,40 @@
               "token-optimization",
               "typescript"
             ],
-            "updated_at": "2026-11-15T05:59:27Z"
+            "updated_at": "2026-11-25T06:00:01Z"
           },
           {
             "repo": "cf-best-domain",
             "name": "cf-best-domain",
-            "description": "Automate Cloudflare DNS A record management and collect the best Cloudflare IPs.",
+            "description": "Automated Cloudflare optimal IP discovery and DNS A-record synchronization pipeline powered by serverless GitHub Actions.",
             "html_url": "https://github.com/LoveDoLove/cf-best-domain",
             "homepage": "https://github.com/LoveDoLove/cf-best-domain",
-            "stargazers_count": 2,
+            "stargazers_count": 1,
             "forks_count": 0,
             "topics": [
+              "anycast",
               "api",
               "automation",
-              "beautifulsoup",
+              "cdn",
               "cloudflare",
+              "cloudflare-dns",
+              "cloudflare-ip",
               "devops",
               "dns",
+              "dns-management",
               "domain-management",
+              "github-actions",
               "networking",
               "python",
-              "requests"
+              "requests",
+              "serverless"
             ],
-            "updated_at": "2026-11-12T11:41:36Z"
+            "updated_at": "2026-11-26T06:21:33Z"
           },
           {
             "repo": "alist-freebsd",
             "name": "alist-freebsd",
-            "description": "This repository provides a build wrapper and automation for compiling the upstream alist project for FreeBSD. It includes a custom build.sh script and GitHub Actions workflows to automate building and cleaning up workflow runs. The resulting binary is suitable for running on FreeBSD systems.",
+            "description": "Automated cross-compilation pipeline and native FreeBSD release wrapper for Alist file list program, featuring CI/CD synchronization and Clang support.",
             "html_url": "https://github.com/LoveDoLove/alist-freebsd",
             "homepage": "https://github.com/LoveDoLove/alist-freebsd",
             "stargazers_count": 4,
@@ -140,64 +148,82 @@
               "binary",
               "build-script",
               "ci-cd",
+              "clang",
               "cloud-storage",
-              "deprecated",
+              "cross-compilation",
               "file-management",
               "freebsd",
               "github-actions",
               "go",
               "webdav"
             ],
-            "updated_at": "2026-09-19T12:06:04Z"
+            "updated_at": "2026-12-07T10:30:24Z"
           },
           {
             "repo": "memos-freebsd",
             "name": "memos-freebsd",
-            "description": "This project provides a FreeBSD-compatible build and porting scripts for the memos self-hosted knowledge base server. It enables building and running memos natively on FreeBSD systems using cross-compilation and custom build tooling.",
+            "description": "FreeBSD cross-compilation and build suite for memos (self-hosted knowledge base), enabling native deployment on FreeBSD with automated Clang toolchain and sysroot support.",
             "html_url": "https://github.com/LoveDoLove/memos-freebsd",
             "homepage": "https://github.com/LoveDoLove/memos-freebsd",
             "stargazers_count": 2,
             "forks_count": 0,
             "topics": [
-              "automation",
-              "binary",
-              "build-pipeline",
-              "ci-cd",
+              "build-system",
               "clang",
               "cross-compilation",
               "freebsd",
-              "github-actions",
               "go",
               "golang",
+              "knowledge-base",
               "memos",
               "note-taking",
-              "open-source",
-              "release",
+              "self-hosted",
               "sysroot"
             ],
-            "updated_at": "2026-11-04T11:33:50Z"
+            "updated_at": "2026-12-07T10:36:11Z"
           },
           {
             "repo": "panindex-freebsd",
             "name": "panindex-freebsd",
-            "description": "PanIndex FreeBSD provides scripts and automation to build the PanIndex file indexing and sharing server for FreeBSD. It fetches the latest upstream release, configures the build environment, and produces FreeBSD-compatible binaries. This project is not the original PanIndex, but a downstream build/packaging effort for FreeBSD users.",
+            "description": "Enterprise-grade automated cross-compilation and release engineering harness for deploying PanIndex natively on FreeBSD.",
             "html_url": "https://github.com/LoveDoLove/panindex-freebsd",
             "homepage": "https://github.com/LoveDoLove/panindex-freebsd",
             "stargazers_count": 1,
             "forks_count": 1,
-            "topics": [],
-            "updated_at": "2025-08-17T08:05:25Z"
+            "topics": [
+              "ci-cd",
+              "cross-compilation",
+              "devops",
+              "file-indexing",
+              "freebsd",
+              "go",
+              "panindex",
+              "release-automation",
+              "sysroot"
+            ],
+            "updated_at": "2026-12-07T10:43:06Z"
           },
           {
             "repo": "cloudreve-freebsd",
             "name": "cloudreve-freebsd",
-            "description": "This project provides scripts and GitHub Actions workflows to automate the process of building and packaging the Cloudreve cloud storage system for FreeBSD (amd64). It is not the main Cloudreve repository, but a community-maintained solution for producing up-to-date FreeBSD binaries and release packages.",
+            "description": "Production-grade automated cross-compilation, frontend asset bundling, and release CI/CD pipeline for Cloudreve on FreeBSD (amd64). Turnkey binaries and release automation.",
             "html_url": "https://github.com/LoveDoLove/cloudreve-freebsd",
             "homepage": "https://github.com/LoveDoLove/cloudreve-freebsd",
             "stargazers_count": 1,
             "forks_count": 0,
-            "topics": [],
-            "updated_at": "2026-09-19T12:04:37Z"
+            "topics": [
+              "build-automation",
+              "ci-cd",
+              "cloud-storage",
+              "cloudreve",
+              "cross-compilation",
+              "file-manager",
+              "freebsd",
+              "github-actions",
+              "go",
+              "golang"
+            ],
+            "updated_at": "2026-12-07T10:23:11Z"
           },
           {
             "repo": "cloudflare-edge-commander",
@@ -257,7 +283,7 @@
             "description": "This project provides a robust, production-ready Cloudflare Worker that acts as a high-performance HTTP load balancer. It allows you to distribute traffic across multiple origin servers based on configurable weights, with built-in support for failover to backup servers and maintenance modes.",
             "html_url": "https://github.com/LoveDoLove/cloudflare-load-balancer",
             "homepage": "",
-            "stargazers_count": 5,
+            "stargazers_count": 6,
             "forks_count": 1,
             "topics": [
               "cloudflare",
@@ -271,7 +297,7 @@
               "weighted-routing",
               "wrangler"
             ],
-            "updated_at": "2026-08-22T11:25:15Z"
+            "updated_at": "2026-12-07T22:05:56Z"
           },
           {
             "repo": "Github-Profile-Manager",
