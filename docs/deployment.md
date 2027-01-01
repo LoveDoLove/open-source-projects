@@ -65,3 +65,7 @@ The run_worker_first configuration in wrangler.jsonc is load-bearing.
 ```
 
 If the static site is served instead of the Markdown worker when requesting the root path, verify that run_worker_first is explicitly set to include ["/", "/index.html"].
+
+## Canonical URL
+
+The existing custom domain `lovedolove.qzz.io` is the only intended public hostname. `workers_dev: false` and `preview_urls: false` are checked in to make the setting durable across CI deploys. The Wrangler route explicitly references the existing custom domain; do not remove or recreate unrelated DNS records. Verify the custom domain serves HTML and Markdown before confirming the old subdomain is unavailable. Roll back to a prior Worker version if the site fails, without modifying unrelated domains.

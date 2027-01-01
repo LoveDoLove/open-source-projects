@@ -3,23 +3,8 @@
     "github": [
       {
         "username": "LoveDoLove",
-        "projects": [
-          "Veyra",
-          "dsh-codebase-memory-mcp",
-          "dsh-token-saver",
-          "cf-best-domain",
-          "alist-freebsd",
-          "memos-freebsd",
-          "panindex-freebsd",
-          "cloudreve-freebsd",
-          "cloudflare-edge-commander",
-          "cloudflare-smart-cache",
-          "cloudflare-load-balancer",
-          "Github-Profile-Manager",
-          "Github-Forks-Sync-Manager",
-          "Github-Action-Cleaner",
-          "open-source-projects"
-        ]
+        "discover": "public",
+        "includeForks": true
       }
     ],
     "gitlab": [],

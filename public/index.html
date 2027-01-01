@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore LoveDoLove's curated open source repositories: coding-agent tooling, Cloudflare utilities, FreeBSD release pipelines and GitHub automation.">
+  <meta name="description" content="Explore LoveDoLove's automatically updated public repositories: coding-agent tooling, Cloudflare utilities, FreeBSD release pipelines and GitHub automation.">
   <meta name="theme-color" content="#111720">
-  <link rel="canonical" href="https://open-source-projects.lovedolove.workers.dev/">
+  <link rel="canonical" href="https://lovedolove.qzz.io/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Open Source Projects · LoveDoLove">
   <meta property="og:description" content="Find open source tooling, discover repositories, and browse the source.">
-  <meta property="og:url" content="https://open-source-projects.lovedolove.workers.dev/">
-  <meta property="og:image" content="https://open-source-projects.lovedolove.workers.dev/icon.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://lovedolove.qzz.io/">
+  <meta property="og:image" content="https://lovedolove.qzz.io/social-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Open Source Projects · LoveDoLove">
   <meta name="twitter:description" content="A curated collection of open source projects.">
-  <meta name="twitter:image" content="https://open-source-projects.lovedolove.workers.dev/icon.png">
+  <meta name="twitter:image" content="https://lovedolove.qzz.io/social-preview.jpg">
   <link rel="icon" type="image/png" href="/icon.png">
   <link rel="stylesheet" href="/style.min.css">
   <title>Open Source Projects · LoveDoLove</title>
@@ -34,9 +36,9 @@
 <main class="shell">
   <section class="hero">
     <div class="hero-text">
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> CURATED BY <a href="https://github.com/LoveDoLove" target="_blank" rel="noopener noreferrer">LOVEDOLOVE</a></p>
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> PUBLIC PROJECTS BY <a href="https://github.com/LoveDoLove" target="_blank" rel="noopener noreferrer">LOVEDOLOVE</a></p>
       <h1>Open source.<br><span>Built to be used.</span></h1>
-      <p class="hero-copy">Discover developer utilities, agent tooling, edge infrastructure, native FreeBSD builds and GitHub automation. Find a repository, explore its code, and build something useful.</p>
+      <p class="hero-copy">Discover the complete public repository collection: developer tools, agent tooling, cloud infrastructure, automation and more. Updated automatically from GitHub, with originals, forks and archived projects clearly identified.</p>
       <div class="hero-actions">
         <a class="button primary" href="#catalog">Explore projects <span aria-hidden="true">↓</span></a>
         <button type="button" id="copy-markdown" class="button secondary"><span aria-hidden="true">▤</span> Copy Markdown</button>
@@ -46,9 +48,10 @@
     <aside class="stats-panel" aria-label="Catalog statistics">
       <div class="stats-head"><span aria-hidden="true">◈</span> CATALOG SNAPSHOT <span class="live-dot"></span></div>
       <dl class="stats">
-        <div><dt>Repositories</dt><dd id="stat-projects">—</dd></div>
+        <div><dt>Public repositories</dt><dd id="stat-projects">—</dd></div>
+        <div><dt>Original repositories</dt><dd id="stat-originals">—</dd></div>
+        <div><dt>Forked repositories</dt><dd id="stat-forks">—</dd></div>
         <div><dt>Known stars</dt><dd id="stat-stars">—</dd></div>
-        <div><dt>Known forks</dt><dd id="stat-forks">—</dd></div>
       </dl>
       <p id="snapshot-note">Loading the latest saved metadata…</p>
     </aside>
@@ -60,21 +63,23 @@
     </div>
     <form class="filters" id="filters" role="search" aria-label="Filter repositories">
       <label class="search-field" for="search"><span>Search projects</span><div class="search-input"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search name, topic, or description…" autocomplete="off"></div></label>
+      <label for="type"><span>Repository type</span><select id="type"><option value="">All repositories</option><option value="original">Original projects</option><option value="fork">Forks</option><option value="archived">Archived</option></select></label>
       <label for="language"><span>Language</span><select id="language"><option value="">All languages</option></select></label>
       <label for="topic"><span>Topic</span><select id="topic"><option value="">All topics</option></select></label>
-      <label for="sort"><span>Sort by</span><select id="sort"><option value="curated">Curated order</option><option value="stars">Most stars</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></label>
+      <label for="sort"><span>Sort by</span><select id="sort"><option value="recommended">Active originals first</option><option value="stars">Most stars</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></label>
       <button type="button" class="clear" id="clear-filters" hidden>Clear filters</button>
     </form>
     <div id="metadata-warning" class="notice" hidden></div>
     <div id="projects-container" class="project-container" aria-label="Project list">
       <div class="state loading" role="status">Loading projects…</div>
     </div>
+    <div class="show-more" id="more-wrap" hidden><button type="button" class="button secondary" id="show-more">Show more projects</button></div>
     <noscript><p class="notice">JavaScript is needed for filtering. Browse the <a href="https://github.com/LoveDoLove?tab=repositories">GitHub repositories</a> directly, or request the catalog with <code>Accept: text/markdown</code>.</p></noscript>
   </section>
 </main>
 <footer class="shell footer">
   <div><a href="https://github.com/LoveDoLove" target="_blank" rel="noopener noreferrer">LoveDoLove</a> <span>·</span> Open Source Projects</div>
-  <p>Metadata from GitHub snapshots · Served on Cloudflare Workers</p>
+  <p>Automatically discovered from GitHub · Served on Cloudflare Workers</p>
   <a href="https://github.com/LoveDoLove/open-source-projects/issues" target="_blank" rel="noopener noreferrer">Report a problem <span aria-hidden="true">↗</span></a>
 </footer>
 <script type="module" src="/index.min.js"></script>

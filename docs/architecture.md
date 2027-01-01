@@ -115,3 +115,5 @@ The browser experience uses plain web standards without a frontend framework. Th
 ## Catalog reliability and interaction
 
 The browser and Worker share `public/catalog.mjs` for normalization, safe HTTP(S) links and unknown statistics. The browser supports query, language, topic, sort, theme and responsive cards. The metadata refresh uses the GitHub-provided token in CI, preserves prior verified metadata on transient failures, omits inaccessible repositories and aborts on total transient failure. No provider statistics are fetched during a visitor request.
+
+Account discovery now lists all public repositories owned by a configured GitHub account via paginated API requests, not a manually curated list. The frontend supports repository-type filtering and progressively displays the catalog in 18-card groups.

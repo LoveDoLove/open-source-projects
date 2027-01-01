@@ -6,13 +6,12 @@
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev",
 		"start": "wrangler dev",
-		"test": "node --test"
+		"test": "node --test",
+		"build:assets": "esbuild public/index.js --bundle --format=esm --minify --outfile=public/index.min.js && esbuild public/style.css --minify --outfile=public/style.min.css"
 	},
 	"devDependencies": {
+		"esbuild": "0.28.2",
 		"wrangler": "^4.163.0"
-	},
-	"dependencies": {
-		"node-fetch": "^3.3.2"
 	},
 	"pnpm": {
 		"ignoredBuiltDependencies": [
@@ -20,5 +19,8 @@
 			"sharp",
 			"workerd"
 		]
+	},
+	"engines": {
+		"node": ">=22"
 	}
 }

@@ -34,13 +34,15 @@ export function normalizeCatalog(groups = []) {
   return projects;
 }
 
-export function filterProjects(projects, { query = '', language = '', topic = '', sort = 'curated' } = {}) {
+export function filterProjects(projects, { query = '', language = '', topic = '', sort = 'recommended', type = '' } = {}) {
   const needle = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const result = projects.filter(p => {
     const haystack = [p.name, p.description, p.owner, p.language, p.license, p.provider, ...p.topics].join(' ').toLowerCase();
     return needle.every(w => haystack.includes(w)) && (!language || p.language === language)
-      && (!topic || p.topics.includes(topic));
+      && (!topic || p.topics.includes(topic))
+      && (type === 'original' ? !p.fork : type === 'fork' ? p.fork : type === 'archived' ? p.archived : true);
   });
+  if (sort === 'recommended' || sort === 'curated') result.sort((a,b) => Number(a.archived) - Number(b.archived) || Number(a.fork) - Number(b.fork) || (b.stars ?? -1) - (a.stars ?? -1) || (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) || a.name.localeCompare(b.name));
   if (sort === 'stars') result.sort((a,b) => (b.stars ?? -1) - (a.stars ?? -1) || a.name.localeCompare(b.name));
   if (sort === 'updated') result.sort((a,b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) || a.name.localeCompare(b.name));
   if (sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name));

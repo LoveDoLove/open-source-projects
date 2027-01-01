@@ -1,74 +1,42 @@
-# Contributing to Open Source Projects
+# Contributing
 
-Thank you for your interest in contributing! This project is a community effort, and any contribution—no matter how small—is greatly appreciated.
+Contributions to the catalog's implementation and documentation are welcome. This deployment discovers LoveDoLove's public repositories automatically; it is not an open submission marketplace. To host a catalog of your own, fork this repository and configure your own public GitHub account in `data/projects.json`.
 
-## Code of Conduct
+## Development
 
-Please be respectful and welcoming to everyone in our community.
-
-## How to contribute
-
-### Adding a new project
-
-1. **Fork the repository.**
-2. **Edit `data/projects.json`:** Add your repository to the appropriate platform section (e.g., `github`).
-3. **Commit and push:** Create a descriptive branch, commit your changes, and push to your fork.
-4. **Open a Pull Request:** Submit a PR against the `main` branch.
-
-Our automated pipeline (`scripts/fetchRepoMetadata.js`) will run upon commit to fetch metadata (stars, forks, topics, etc.) and update `public/data/projects.json`.
-
-### Reporting bugs or requesting features
-
-Please use the provided GitHub issue templates:
-
-- [Report a Bug](https://github.com/LoveDoLove/open-source-projects/issues/new?labels=bug&template=bug-report---.md)
-- [Request a Feature](https://github.com/LoveDoLove/open-source-projects/issues/new?labels=enhancement&template=feature-request---.md)
-
-## Development workflow
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v16+)
-- [pnpm](https://pnpm.io/) (the project uses `pnpm-workspace.yaml`)
-- [Cloudflare Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/)
-
-### Setup
-
-1. **Clone and install:**
-   ```sh
-   git clone https://github.com/LoveDoLove/open-source-projects.git
-   cd open-source-projects
-   pnpm install
-   ```
-
-2. **Run locally:**
-   ```sh
-   pnpm dev
-   ```
-
-3. **Verify metadata generation:**
-   ```sh
-   # (Optional) Manually trigger metadata fetch
-   node scripts/fetchRepoMetadata.js
-   ```
-
-## Documentation guidelines
-
-When improving or adding documentation:
-
-- Use [Diátaxis](https://diataxis.fr/) principles.
-- Apply the `technical-writing` and `unslop` standards (see `.agents/skills`).
-- Keep docs in the `docs/` directory.
-- Use sentence case for headings.
-
-## Browser assets and checks
-
-The browser entry imports `public/catalog.mjs`; bundle and minify it before committing changes. With the existing pnpm-installed Wrangler dependency's esbuild binary, run the following commands using the esbuild version available locally:
+Use Node.js 22+ and pnpm with the existing lockfile.
 
 ```bash
-esbuild public/index.js --bundle --format=esm --minify --outfile=public/index.min.js
-esbuild public/style.css --minify --outfile=public/style.min.css
-pnpm test
+git clone https://github.com/LoveDoLove/open-source-projects.git
+cd open-source-projects
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Run `pnpm dev` to verify the new filters, theme, mobile layout and error states. The unit tests verify metadata retention, filtering and Markdown/HTML negotiation.
+Open `http://localhost:8787`. For browser changes, regenerate assets before committing:
+
+```bash
+pnpm build:assets
+pnpm test
+pnpm run deploy --dry-run
+```
+
+Inspect the desktop and narrow/mobile layouts, keyboard controls, filters, sorting, paging, theme persistence and failure states. The browser entry imports `public/catalog.mjs`, also used by the Worker. Both minified assets are checked in so deployments need no frontend build step.
+
+## Configuration and data
+
+Configure account-level discovery with `discover: "public"`. `includeForks` controls whether forks are included. New public repositories are picked up by the next refresh; do not hand-edit generated metadata or add repository names individually.
+
+```bash
+node scripts/fetchRepoMetadata.js
+```
+
+See [metadata pipeline](metadata-pipeline.md) for API authentication, privacy and failure handling. Never write tokens or private repository information into source.
+
+## Changes and documentation
+
+- Use a focused branch or pull request and clear commit messages.
+- Keep English and simplified Chinese READMEs and the actual live site consistent.
+- Prefer links to focused guides in [docs](README.md).
+- Do not claim unmeasured performance or unverified rankings.
+- Report defects with a minimal reproduction through the [issue templates](https://github.com/LoveDoLove/open-source-projects/issues/new/choose).

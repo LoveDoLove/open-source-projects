@@ -1,16 +1,18 @@
 <div align="center">
   <img src="images/icon.png" width="88" height="88" alt="Open Source Projects logo">
   <h1>Open Source Projects</h1>
-  <p><strong>A discoverable catalog of developer tools, infrastructure projects, and automation by LoveDoLove.</strong></p>
-  <p>One source of truth, two representations: a responsive web catalog for people and structured Markdown for coding agents.</p>
+  <p><strong>An automatic GitHub repository showcase for developers, portfolios, and coding agents.</strong></p>
+  <p>Automatically discover every public repository under a GitHub account, then browse a responsive project catalog or consume structured Markdown.</p>
   <p>
-    <a href="https://open-source-projects.lovedolove.workers.dev/"><strong>Explore the live showcase →</strong></a>
+    <a href="https://lovedolove.qzz.io/"><strong>Explore the live showcase →</strong></a>
     · <a href="README.zh-CN.md">简体中文</a>
     · <a href="https://github.com/LoveDoLove/open-source-projects/issues">Report an issue</a>
   </p>
   <p>
     <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white">
     <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-ESM-F7DF1E?logo=javascript&logoColor=black">
+    <a href="https://github.com/LoveDoLove/open-source-projects/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/LoveDoLove/open-source-projects?style=flat"></a>
+    <a href="https://github.com/LoveDoLove/open-source-projects/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/LoveDoLove/open-source-projects?style=flat"></a>
     <img alt="Metadata workflow" src="https://github.com/LoveDoLove/open-source-projects/actions/workflows/fetch-repo-metadata.yml/badge.svg">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-70e6cd"></a>
   </p>
@@ -23,29 +25,29 @@
 
 ## What this project does
 
-Open Source Projects is a curated catalog, not a marketplace or an exhaustive list of GitHub repositories. It helps visitors discover the owner's public projects across coding-agent tooling, Cloudflare utilities, native FreeBSD release pipelines, and GitHub automation.
+Open Source Projects automatically discovers public repositories owned by a configured GitHub account, including originals, forks, and archived projects. It helps developers publish a living portfolio without maintaining individual repository names. This deployment showcases LoveDoLove’s public projects, while private repositories are never included.
 
-- **Discover:** search names, descriptions, topics, and languages; filter by language or topic; sort by curated order, stars, update date, or name.
+- **Discover:** search names, descriptions, topics, and languages; filter by repository type, language, or topic; sort automatically with active originals first, or choose stars, update date, or name.
 - **Explore:** open the source repository or the project resource, see repository languages, licenses, and saved GitHub metadata.
 - **Accessible and responsive:** semantic controls, keyboard focus, empty and error states, light/dark themes, and reduced-motion support.
 - **Agent-friendly:** the same catalog is available as plain Markdown using HTTP content negotiation. No browser rendering is required.
-- **Resilient data:** scheduled GitHub metadata refreshes retain a previously verified snapshot on transient failures instead of falsely replacing stars/forks with zero.
+- **Resilient data:** scheduled account discovery paginates GitHub’s public repository API. A failed or incomplete scan preserves the previously verified snapshot instead of dropping repositories or fabricating zero stars.
 
 The catalog intentionally displays saved metadata. Counts are not live GitHub metrics, and unavailable values remain unknown.
 
 ## Human and agent interfaces
 
-Browse [the live website](https://open-source-projects.lovedolove.workers.dev/) or fetch Markdown directly:
+Browse [the live website](https://lovedolove.qzz.io/) or fetch Markdown directly:
 
 ```bash
 # Normal browser HTML
-curl -I https://open-source-projects.lovedolove.workers.dev/
+curl -I https://lovedolove.qzz.io/
 
 # Structured Markdown (also available from Copy Markdown on the website)
-curl -H 'Accept: text/markdown' https://open-source-projects.lovedolove.workers.dev/
+curl -H 'Accept: text/markdown' https://lovedolove.qzz.io/
 
 # Underlying generated catalog
-curl https://open-source-projects.lovedolove.workers.dev/data/projects.json
+curl https://lovedolove.qzz.io/data/projects.json
 ```
 
 The Worker negotiates HTML or Markdown at `/` and `/index.html`. Both representations vary by `Accept`. Markdown responses include `x-markdown-tokens`, a rough character-based estimate, **not an exact model-token count**. This project does not claim a measured latency or token-saving percentage.
@@ -54,7 +56,7 @@ The Worker negotiates HTML or Markdown at `/` and `/index.html`. Both representa
 
 ```mermaid
 flowchart LR
-    A["data/projects.json"] --> B["GitHub Actions metadata refresh"]
+    A["GitHub account config"] --> B["GitHub Actions · paginated discovery"]
     G["GitHub REST API"] --> B
     B --> C["public/data/projects.json"]
     C --> D["Browser · HTML / CSS / JS"]
@@ -67,7 +69,7 @@ The frontend uses semantic HTML, CSS, and vanilla JavaScript. Cloudflare Workers
 
 ## Local development
 
-Requirements: Node.js 20+ and pnpm.
+Requirements: Node.js 22+ and pnpm.
 
 ```bash
 git clone https://github.com/LoveDoLove/open-source-projects.git
@@ -80,30 +82,46 @@ Open `http://localhost:8787`. For local checks:
 
 ```bash
 pnpm test
-pnpm deploy --dry-run
+pnpm run deploy --dry-run
 ```
 
-The website serves checked-in minified assets. When editing `public/index.js` or `public/style.css`, rebuild the matching minified output with esbuild (see [contributing](docs/contributing.md)).
+The website serves checked-in minified assets. After editing JS or CSS, run `pnpm build:assets` to regenerate them (see [contributing](docs/contributing.md)).
 
-## Add a repository
+## Configure automatic discovery
 
-Edit [`data/projects.json`](data/projects.json), the source of truth. Add the repository name to its GitHub account's `projects` array. Only add projects intended for public discovery.
+Set the account in [`data/projects.json`](data/projects.json). No individual repository names are needed.
+
+```json
+[
+  {
+    "github": [
+      { "username": "LoveDoLove", "discover": "public", "includeForks": true }
+    ]
+  }
+]
+```
+
+Set `includeForks` to `false` if your catalog should show originals only. New public repositories appear on the next scheduled or manually dispatched metadata refresh; removed and private repositories are omitted after a successful full scan.
 
 ```bash
-# Optional: authenticate using an existing environment token; never commit a token.
 node scripts/fetchRepoMetadata.js
 ```
 
-This refreshes `public/data/projects.json` from GitHub. The public snapshot is generated, not hand-maintained. The scheduled workflow uses GitHub's provided token to reduce anonymous rate-limit failures; if every request fails transiently, it stops and leaves the existing snapshot untouched. Known cached metadata is marked stale after partial failures. Missing or private repositories are omitted.
+The daily GitHub Actions refresh uses its built-in token. The script requests all result pages and writes a generated public snapshot only after discovery succeeds. No API key is needed by the browser or Worker. See [metadata pipeline](docs/metadata-pipeline.md) for failure and privacy handling.
 
 ## Deployment and docs
 
-The existing Cloudflare Git integration deploys the `main` branch. For an explicitly configured local Cloudflare account, `pnpm deploy` is also available.
+The existing Cloudflare Git integration deploys the `main` branch. The canonical site is [lovedolove.qzz.io](https://lovedolove.qzz.io/); the workers.dev and version-preview URLs are disabled by configuration. For an explicitly configured local Cloudflare account, `pnpm run deploy` is also available.
 
+- [Documentation index](docs/README.md)
 - [Architecture](docs/architecture.md)
+- [Metadata pipeline](docs/metadata-pipeline.md)
+- [Discovery and repository visibility](docs/discovery.md)
 - [Deployment](docs/deployment.md)
 - [Contributing](docs/contributing.md)
 - [Whitepaper](docs/whitepaper.md) · [中文白皮书](docs/whitepaper.zh-CN.md)
+
+For GitHub and [Trendshift](https://trendshift.io/) discovery, the repository uses a concise search-friendly description, actual features and source evidence. See the [discoverability checklist](docs/discovery.md). A Trendshift listing or ranking is not claimed unless verified.
 
 Issues and pull requests are welcome. Please avoid exposing private repositories, credentials, or customer data in project metadata.
 

@@ -7,6 +7,9 @@
 	"name": "open-source-projects",
 	"main": "src/index.js",
 	"compatibility_date": "2025-08-28",
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [{ "pattern": "lovedolove.qzz.io", "custom_domain": true }],
 	"assets": {
 		// The path to the directory containing the `index.html` file to be served at `/`
 		"directory": "./public",

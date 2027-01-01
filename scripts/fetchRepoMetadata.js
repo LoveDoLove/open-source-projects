@@ -39,7 +39,32 @@ async function fetchGitHubRepo(username, repo, fetcher = global.fetch, token = p
   }
 }
 
-async function syncCatalog(source, previous, fetchRepo = fetchGitHubRepo, timestamp = new Date().toISOString()) {
+
+function isOwnedPublic(meta, username) {
+  return meta && meta.private === false && (!meta.visibility || meta.visibility === 'public')
+    && typeof meta.owner?.login === 'string' && meta.owner.login.toLowerCase() === username.toLowerCase()
+    && typeof meta.name === 'string' && typeof meta.html_url === 'string';
+}
+
+async function fetchPublicOwnerRepositories(username, fetcher = global.fetch, token = process.env.GITHUB_TOKEN) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'open-source-projects' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const repos = new Map();
+  for (let page = 1; page <= 100; page++) {
+    const url = new URL(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
+    url.search = new URLSearchParams({ type: 'owner', sort: 'full_name', direction: 'asc', per_page: '100', page: String(page) });
+    const res = await fetcher(url, { headers, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`Public discovery failed for ${username} page ${page}: HTTP ${res.status}. Existing snapshot preserved.`);
+    const rows = await res.json();
+    if (!Array.isArray(rows)) throw new Error('Invalid GitHub public repository list; existing snapshot preserved.');
+    for (const meta of rows) if (isOwnedPublic(meta, username)) repos.set(meta.name.toLowerCase(), meta);
+    const next = /rel="next"/i.test(res.headers.get('link') || '');
+    if (!next && rows.length < 100) return [...repos.values()];
+  }
+  throw new Error('Public discovery pagination limit reached; existing snapshot preserved instead of publishing an incomplete list.');
+}
+
+async function syncCatalog(source, previous, fetchRepo = fetchGitHubRepo, timestamp = new Date().toISOString(), discover = fetchPublicOwnerRepositories) {
   const accounts = new Map();
   for (const group of previous) for (const acc of group.github || []) {
     for (const repo of acc.metadata || []) accounts.set(`${acc.username}/${repo.repo}`.toLowerCase(), repo);
@@ -47,7 +72,17 @@ async function syncCatalog(source, previous, fetchRepo = fetchGitHubRepo, timest
   const output = structuredClone(source);
   let successes = 0, transient = 0, missing = 0;
   for (const group of output) for (const account of group.github || []) {
-    if (!account.username || !Array.isArray(account.projects)) continue;
+    if (!account.username) continue;
+    if (account.discover === 'public') {
+      const repos = (await discover(account.username))
+        .filter(meta => isOwnedPublic(meta, account.username) && (account.includeForks !== false || !meta.fork))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      account.projects = repos.map(meta => meta.name);
+      account.metadata = repos.map(meta => publishedFields(meta.name, meta, timestamp));
+      successes += repos.length;
+      continue;
+    }
+    if (!Array.isArray(account.projects)) continue;
     account.metadata = [];
     for (const repo of account.projects) {
       const result = await fetchRepo(account.username, repo);
@@ -82,4 +117,4 @@ async function main() {
   console.log(`Metadata saved: ${result.successes} refreshed, ${result.transient} unavailable/stale, ${result.missing} omitted.`);
 }
 if (require.main === module) main().catch(err => { console.error(err.message); process.exitCode = 1; });
-module.exports = { fetchGitHubRepo, syncCatalog };
+module.exports = { fetchGitHubRepo, fetchPublicOwnerRepositories, isOwnedPublic, syncCatalog };

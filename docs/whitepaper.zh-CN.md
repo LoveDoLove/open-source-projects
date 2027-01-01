@@ -3,7 +3,7 @@
 *为人类开发者与 AI 编码智能体构建的双模边缘展示平台。*
 
 - **代码仓库：** [LoveDoLove/open-source-projects](https://github.com/LoveDoLove/open-source-projects)
-- **线上部署：** [open-source-projects.lovedolove.workers.dev](https://open-source-projects.lovedolove.workers.dev)
+- **线上部署：** [lovedolove.qzz.io](https://lovedolove.qzz.io)
 - **系统版本：** 2.2.0
 - **语言版本：** [English](whitepaper.md) | 简体中文
 
@@ -39,7 +39,7 @@ OSPS 严格遵循四大设计哲学：
 系统严格区分人类意图与机器派生数据：
 - `data/projects.json` 是仓库配置的唯一真实来源（Source of Truth）。贡献者仅需在此声明平台与项目名称。
 - `public/data/projects.json` 则是自动化脚本拉取 GitHub 实时状态后派生生成的产物，包含星标、分支、主题、描述和最新更新时间。
-人工维护永不手动修改派生文件，自动化流水线也绝不侵入修改用户配置。
+通过配置 GitHub 账号自动分页发现其全部公开仓库；人工不手动修改派生文件，自动同步不修改用户配置。
 
 ### 2.4 幂等且整洁的 Git 历史（Idempotent Git History）
 日常运行的元数据同步机器人若处理不当，会产生数以千计的琐碎提交，严重污染 Git 版本树。OSPS 设计了原子化提交折叠算法，自动将前序机器人的每日提交软重置折叠，实现“每日更新替换前日，历史常青清晰”。

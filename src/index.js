@@ -1,4 +1,4 @@
-import { normalizeCatalog } from '../public/catalog.mjs';
+import { normalizeCatalog, filterProjects } from '../public/catalog.mjs';
 
 export function acceptsMarkdown(accept = '') {
   let markdown = -1, html = -1;
@@ -16,13 +16,13 @@ const mdText = value => String(value || '').replace(/[\\`*_{}\[\]<>#|]/g, '\\$&'
 const mdLink = url => url.replace(/[()<>]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
 export function renderMarkdown(accounts) {
-  const projects = normalizeCatalog(accounts);
-  const lines = ['# Open Source Projects', '', 'A curated catalog by LoveDoLove. Browse source repositories, topics, and project resources.', ''];
+  const projects = filterProjects(normalizeCatalog(accounts));
+  const lines = ['# Open Source Projects', '', 'An automatically discovered catalog of public repositories owned by LoveDoLove. Originals, forks and archived repositories are identified.', ''];
   for (const p of projects) {
     lines.push(p.repository ? `## [${mdText(p.name)}](${mdLink(p.repository)})` : `## ${mdText(p.name)}`, '');
     if (p.description) lines.push(mdText(p.description), '');
     if (p.status !== 'current') lines.push(p.status === 'stale' ? 'Metadata: last known snapshot.' : 'Metadata unavailable; statistics are unknown.', '');
-    const fields = [p.language && `Language: ${mdText(p.language)}`, p.license && `License: ${mdText(p.license)}`,
+    const fields = [p.fork ? 'Fork' : 'Original', p.archived && 'Archived', p.language && `Language: ${mdText(p.language)}`, p.license && `License: ${mdText(p.license)}`,
       p.stars !== null && `Stars: ${p.stars}`, p.forks !== null && `Forks: ${p.forks}`,
       p.updatedAt && `Updated: ${mdText(p.updatedAt.slice(0, 10))}`].filter(Boolean);
     if (fields.length) lines.push(fields.join(' · '), '');

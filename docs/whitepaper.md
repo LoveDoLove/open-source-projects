@@ -3,7 +3,7 @@
 *A dual-mode edge showcase platform engineered for humans and AI coding agents.*
 
 - **Repository:** [LoveDoLove/open-source-projects](https://github.com/LoveDoLove/open-source-projects)
-- **Live deployment:** [open-source-projects.lovedolove.workers.dev](https://open-source-projects.lovedolove.workers.dev)
+- **Live deployment:** [lovedolove.qzz.io](https://lovedolove.qzz.io)
 - **Version:** 2.2.0
 - **Language edition:** English | [简体中文](whitepaper.zh-CN.md)
 
@@ -37,8 +37,8 @@ Modern web stacks suffer from framework bloat and fragile build pipelines. OSPS 
 
 ### 2.3 Strict separation of configuration and metadata
 The system decouples human intent from computed state:
-- `data/projects.json` is the sole source of truth for repository selection. Contributors curate the project list with declarative repository slugs.
-- `public/data/projects.json` is a generated artifact containing live stars, forks, topics, descriptions, and update timestamps.
+- `data/projects.json` is the sole source of truth for repository selection. Account-level public discovery automatically lists repositories owned by the configured account.
+- `public/data/projects.json` is a generated artifact containing saved stars, forks, topics, descriptions, and update timestamps.
 Human contributors never edit metadata by hand, and automated pipelines never alter configuration parameters.
 
 ### 2.4 Idempotent and clean git history
