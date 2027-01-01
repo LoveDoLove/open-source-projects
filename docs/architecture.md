@@ -92,11 +92,11 @@ For all other requests, including standard browser page views, image assets, scr
 return env.ASSETS.fetch(request);
 ```
 
-This passes execution directly to Cloudflare edge asset storage with zero compute overhead.
+Static assets outside the root routes are served by the asset binding; root HTML adds `Vary: Accept` to keep negotiated representations distinct.
 
 ## Client-side architecture
 
-The browser experience uses plain web standards without frontend frameworks or build steps.
+The browser experience uses plain web standards without a frontend framework. The checked-in bundled/minified assets are regenerated from their source files when edited.
 
 ### Entry points
 
@@ -111,3 +111,7 @@ The browser experience uses plain web standards without frontend frameworks or b
 3. The script iterates over the returned project records.
 4. For each project, it builds a semantic DOM card containing repository metadata, topic chips, and external links.
 5. The script appends all generated elements to the document using a single `DocumentFragment` to avoid layout thrashing.
+
+## Catalog reliability and interaction
+
+The browser and Worker share `public/catalog.mjs` for normalization, safe HTTP(S) links and unknown statistics. The browser supports query, language, topic, sort, theme and responsive cards. The metadata refresh uses the GitHub-provided token in CI, preserves prior verified metadata on transient failures, omits inaccessible repositories and aborts on total transient failure. No provider statistics are fetched during a visitor request.

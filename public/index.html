@@ -1,56 +1,82 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Discover and explore a curated collection of open source projects from GitHub, GitLab, Gitee, and Bitbucket."
-    />
-    <meta property="og:title" content="Open Source Projects Showcase" />
-    <meta
-      property="og:description"
-      content="Discover and explore a curated collection of open source projects from multiple platforms."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://yourdomain.com/" />
-    <meta
-      property="og:image"
-      content="https://yourdomain.com/images/icon.png"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Open Source Projects Showcase" />
-    <meta
-      name="twitter:description"
-      content="Discover and explore a curated collection of open source projects from multiple platforms."
-    />
-    <meta
-      name="twitter:image"
-      content="https://yourdomain.com/images/icon.png"
-    />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <title>Open Source Projects Showcase</title>
-    <link rel="preload" href="style.min.css" as="style" />
-    <link rel="stylesheet" href="style.min.css" />
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1 id="heading">Open Source Projects Showcase</h1>
-        <p>Discover and explore our collection of open source projects.</p>
-      </header>
-      <!-- Container where projects will be dynamically rendered -->
-      <section
-        id="projects-container"
-        class="project-container"
-        aria-live="polite"
-        aria-label="Project list"
-      >
-        <div class="loading" role="status" aria-live="polite">
-          Loading projects...
-        </div>
-      </section>
-    </main>
-    <script src="index.min.js" defer></script>
-  </body>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore LoveDoLove's curated open source repositories: coding-agent tooling, Cloudflare utilities, FreeBSD release pipelines and GitHub automation.">
+  <meta name="theme-color" content="#111720">
+  <link rel="canonical" href="https://open-source-projects.lovedolove.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Open Source Projects · LoveDoLove">
+  <meta property="og:description" content="Find open source tooling, discover repositories, and browse the source.">
+  <meta property="og:url" content="https://open-source-projects.lovedolove.workers.dev/">
+  <meta property="og:image" content="https://open-source-projects.lovedolove.workers.dev/icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Open Source Projects · LoveDoLove">
+  <meta name="twitter:description" content="A curated collection of open source projects.">
+  <meta name="twitter:image" content="https://open-source-projects.lovedolove.workers.dev/icon.png">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="stylesheet" href="/style.min.css">
+  <title>Open Source Projects · LoveDoLove</title>
+</head>
+<body>
+<a class="skip" href="#catalog">Skip to project catalog</a>
+<header class="topbar">
+  <div class="shell nav">
+    <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span><span>Open Source<span class="brand-sub"> / INDEX</span></span></a>
+    <nav aria-label="Primary navigation">
+      <a href="#catalog">Explore</a>
+      <a href="https://github.com/LoveDoLove/open-source-projects" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <button type="button" id="theme" class="icon-button" aria-label="Switch to light theme" title="Switch theme"><span aria-hidden="true">☀</span></button>
+    </nav>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> CURATED BY <a href="https://github.com/LoveDoLove" target="_blank" rel="noopener noreferrer">LOVEDOLOVE</a></p>
+      <h1>Open source.<br><span>Built to be used.</span></h1>
+      <p class="hero-copy">Discover developer utilities, agent tooling, edge infrastructure, native FreeBSD builds and GitHub automation. Find a repository, explore its code, and build something useful.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#catalog">Explore projects <span aria-hidden="true">↓</span></a>
+        <button type="button" id="copy-markdown" class="button secondary"><span aria-hidden="true">▤</span> Copy Markdown</button>
+      </div>
+      <p id="copy-status" class="copy-status" role="status"></p>
+    </div>
+    <aside class="stats-panel" aria-label="Catalog statistics">
+      <div class="stats-head"><span aria-hidden="true">◈</span> CATALOG SNAPSHOT <span class="live-dot"></span></div>
+      <dl class="stats">
+        <div><dt>Repositories</dt><dd id="stat-projects">—</dd></div>
+        <div><dt>Known stars</dt><dd id="stat-stars">—</dd></div>
+        <div><dt>Known forks</dt><dd id="stat-forks">—</dd></div>
+      </dl>
+      <p id="snapshot-note">Loading the latest saved metadata…</p>
+    </aside>
+  </section>
+  <section id="catalog" class="catalog" aria-labelledby="catalog-title">
+    <div class="section-head">
+      <div><p class="eyebrow">BROWSE THE COLLECTION</p><h2 id="catalog-title">Project index</h2></div>
+      <p id="result-count" role="status" aria-live="polite">Loading projects…</p>
+    </div>
+    <form class="filters" id="filters" role="search" aria-label="Filter repositories">
+      <label class="search-field" for="search"><span>Search projects</span><div class="search-input"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search name, topic, or description…" autocomplete="off"></div></label>
+      <label for="language"><span>Language</span><select id="language"><option value="">All languages</option></select></label>
+      <label for="topic"><span>Topic</span><select id="topic"><option value="">All topics</option></select></label>
+      <label for="sort"><span>Sort by</span><select id="sort"><option value="curated">Curated order</option><option value="stars">Most stars</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></label>
+      <button type="button" class="clear" id="clear-filters" hidden>Clear filters</button>
+    </form>
+    <div id="metadata-warning" class="notice" hidden></div>
+    <div id="projects-container" class="project-container" aria-label="Project list">
+      <div class="state loading" role="status">Loading projects…</div>
+    </div>
+    <noscript><p class="notice">JavaScript is needed for filtering. Browse the <a href="https://github.com/LoveDoLove?tab=repositories">GitHub repositories</a> directly, or request the catalog with <code>Accept: text/markdown</code>.</p></noscript>
+  </section>
+</main>
+<footer class="shell footer">
+  <div><a href="https://github.com/LoveDoLove" target="_blank" rel="noopener noreferrer">LoveDoLove</a> <span>·</span> Open Source Projects</div>
+  <p>Metadata from GitHub snapshots · Served on Cloudflare Workers</p>
+  <a href="https://github.com/LoveDoLove/open-source-projects/issues" target="_blank" rel="noopener noreferrer">Report a problem <span aria-hidden="true">↗</span></a>
+</footer>
+<script type="module" src="/index.min.js"></script>
+</body>
 </html>

@@ -60,3 +60,15 @@ When improving or adding documentation:
 - Apply the `technical-writing` and `unslop` standards (see `.agents/skills`).
 - Keep docs in the `docs/` directory.
 - Use sentence case for headings.
+
+## Browser assets and checks
+
+The browser entry imports `public/catalog.mjs`; bundle and minify it before committing changes. With the existing pnpm-installed Wrangler dependency's esbuild binary, run the following commands using the esbuild version available locally:
+
+```bash
+esbuild public/index.js --bundle --format=esm --minify --outfile=public/index.min.js
+esbuild public/style.css --minify --outfile=public/style.min.css
+pnpm test
+```
+
+Run `pnpm dev` to verify the new filters, theme, mobile layout and error states. The unit tests verify metadata retention, filtering and Markdown/HTML negotiation.

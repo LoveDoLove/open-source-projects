@@ -1,106 +1,85 @@
-// scripts/fetchRepoMetadata.js
-// Fetches repo metadata from GitHub API and updates public/data/projects.json
-
-const fs = require('fs');
-const path = require('path');
-let fetch = global.fetch;
-if (!fetch) {
-  fetch = (...args) => import('node-fetch').then(({default: f}) => f(...args));
-}
-
+// Refresh public repository metadata without replacing known data with fake zeroes.
+const fs = require('node:fs');
+const path = require('node:path');
 const SOURCE = path.join(__dirname, '../data/projects.json');
 const OUTPUT = path.join(__dirname, '../public/data/projects.json');
-const GITHUB_API = 'https://api.github.com/repos';
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
-async function fetchGitHubRepo(username, repo) {
-  const url = `${GITHUB_API}/${username}/${repo}`;
-  const headers = {
-    'Accept': 'application/vnd.github+json',
-    'User-Agent': 'open-source-projects'
+function publishedFields(repo, meta, timestamp) {
+  return {
+    repo, name: meta.name || repo, description: meta.description || '',
+    html_url: meta.html_url || '', homepage: meta.homepage || '',
+    stargazers_count: Number.isInteger(meta.stargazers_count) ? meta.stargazers_count : null,
+    forks_count: Number.isInteger(meta.forks_count) ? meta.forks_count : null,
+    topics: Array.isArray(meta.topics) ? meta.topics : [],
+    updated_at: meta.updated_at || '', language: meta.language || null,
+    license: typeof meta.license === 'string' ? meta.license : meta.license?.spdx_id || null,
+    archived: Boolean(meta.archived), fork: Boolean(meta.fork),
+    metadata_status: 'current', fetched_at: timestamp,
   };
-  
-  // Add authentication header if token is available
-  if (GITHUB_TOKEN) {
-    headers['Authorization'] = `Bearer ${GITHUB_TOKEN}`;
-  }
-  
+}
+
+async function fetchGitHubRepo(username, repo, fetcher = global.fetch, token = process.env.GITHUB_TOKEN) {
+  const url = `https://api.github.com/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}`;
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'open-source-projects' };
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
-    const res = await fetch(url, { headers });
-    
+    const res = await fetcher(url, { headers, signal: AbortSignal.timeout(15000) });
+    if (res.status === 404 || res.status === 410) return { kind: 'missing' };
     if (!res.ok) {
-      const contentType = res.headers.get('content-type');
-      let errorMessage = `HTTP ${res.status} ${res.statusText}`;
-      
-      try {
-        if (contentType?.includes('application/json')) {
-          const errorData = await res.json();
-          errorMessage = errorData.message || errorMessage;
-        } else {
-          const text = await res.text();
-          errorMessage = text || errorMessage;
-        }
-      } catch (parseErr) {
-        // Failed to parse error response, use status message
-      }
-      
-      console.warn(`⚠️  Failed to fetch ${username}/${repo}: ${errorMessage}`);
-      return null;
+      console.warn(`Metadata unavailable for ${username}/${repo}: HTTP ${res.status}`);
+      return { kind: 'transient' };
     }
-    
-    const data = await res.json();
-    console.log(`✓ Fetched ${username}/${repo}`);
-    return data;
-  } catch (error) {
-    console.warn(`⚠️  Error fetching ${username}/${repo}: ${error.message}`);
-    return null;
+    const meta = await res.json();
+    if (meta.private === true || (meta.visibility && meta.visibility !== 'public')) return { kind: 'missing' };
+    if (!meta.name || !meta.html_url) return { kind: 'transient' };
+    return { kind: 'public', meta };
+  } catch (err) {
+    console.warn(`Metadata unavailable for ${username}/${repo}: ${err.message}`);
+    return { kind: 'transient' };
   }
+}
+
+async function syncCatalog(source, previous, fetchRepo = fetchGitHubRepo, timestamp = new Date().toISOString()) {
+  const accounts = new Map();
+  for (const group of previous) for (const acc of group.github || []) {
+    for (const repo of acc.metadata || []) accounts.set(`${acc.username}/${repo.repo}`.toLowerCase(), repo);
+  }
+  const output = structuredClone(source);
+  let successes = 0, transient = 0, missing = 0;
+  for (const group of output) for (const account of group.github || []) {
+    if (!account.username || !Array.isArray(account.projects)) continue;
+    account.metadata = [];
+    for (const repo of account.projects) {
+      const result = await fetchRepo(account.username, repo);
+      if (result.kind === 'public') {
+        account.metadata.push(publishedFields(repo, result.meta, timestamp));
+        successes++;
+      } else if (result.kind === 'missing') {
+        // A private, deleted, or inaccessible repository must not have cached data republished.
+        missing++;
+      } else {
+        transient++;
+        const cached = accounts.get(`${account.username}/${repo}`.toLowerCase());
+        if (cached?.html_url) {
+          account.metadata.push({ ...cached, metadata_status: 'stale' });
+        } else {
+          account.metadata.push({ repo, name: repo, description: '', html_url: '', homepage: '',
+            stargazers_count: null, forks_count: null, topics: [], metadata_status: 'unavailable', fetched_at: null });
+        }
+      }
+    }
+  }
+  if (transient && !successes && !missing) throw new Error('All repository metadata requests failed; the existing public snapshot was preserved.');
+  return { output, successes, transient, missing };
 }
 
 async function main() {
-  console.log('Starting metadata fetch...');
-  if (GITHUB_TOKEN) {
-    console.log('Using GitHub authentication token (5000 requests/hour)');
-  } else {
-    console.log('No GITHUB_TOKEN found. Using unauthenticated requests (60 requests/hour per IP)');
-  }
-  
-  const raw = fs.readFileSync(SOURCE, 'utf-8');
-  const accountsList = JSON.parse(raw);
-  
-  for (const accountObj of accountsList) {
-    for (const provider of ['github']) {
-      const providerAccounts = accountObj[provider];
-      if (Array.isArray(providerAccounts)) {
-        for (const acc of providerAccounts) {
-          if (acc.username && Array.isArray(acc.projects)) {
-            console.log(`\nProcessing ${acc.projects.length} projects for ${acc.username}...`);
-            acc.metadata = [];
-            for (const repo of acc.projects) {
-              const meta = await fetchGitHubRepo(acc.username, repo);
-              acc.metadata.push({
-                repo,
-                name: meta?.name || repo,
-                description: meta?.description || '',
-                html_url: meta?.html_url || '',
-                homepage: meta?.homepage || '',
-                stargazers_count: meta?.stargazers_count || 0,
-                forks_count: meta?.forks_count || 0,
-                topics: meta?.topics || [],
-                updated_at: meta?.updated_at || ''
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-  
-  fs.writeFileSync(OUTPUT, JSON.stringify(accountsList, null, 2));
-  console.log(`\n✓ Metadata saved to ${OUTPUT}`);
+  const source = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+  const previous = fs.existsSync(OUTPUT) ? JSON.parse(fs.readFileSync(OUTPUT, 'utf8')) : [];
+  const result = await syncCatalog(source, previous);
+  fs.writeFileSync(OUTPUT + '.tmp', JSON.stringify(result.output, null, 2) + '\n');
+  fs.renameSync(OUTPUT + '.tmp', OUTPUT);
+  console.log(`Metadata saved: ${result.successes} refreshed, ${result.transient} unavailable/stale, ${result.missing} omitted.`);
 }
-
-main().catch(err => {
-  console.error('Metadata fetch failed:', err);
-  process.exit(1);
-});
+if (require.main === module) main().catch(err => { console.error(err.message); process.exitCode = 1; });
+module.exports = { fetchGitHubRepo, syncCatalog };

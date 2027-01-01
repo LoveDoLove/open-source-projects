@@ -1,221 +1,126 @@
-// public/index.js
-// Refactored project display logic for maintainability and modularity
+import { normalizeCatalog, filterProjects } from './catalog.mjs';
 
-/**
- * Fetches project data from the JSON file.
- * @returns {Promise<Array>} Array of project objects.
- */
-async function fetchProjects() {
-  const hostname = window.location.hostname;
-  const responseUrl = hostname === 'localhost' ? '/data/projects.json' : '/data/projects.json';
-  const response = await fetch(responseUrl);
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  const accountsList = await response.json();
-  const projects = [];
-  ['github', 'gitlab', 'gitee', 'bitbucket'].forEach(provider => {
-    accountsList.forEach(accountObj => {
-      const providerAccounts = accountObj[provider];
-      if (Array.isArray(providerAccounts)) {
-        providerAccounts.forEach(acc => {
-          if (Array.isArray(acc.metadata)) {
-            acc.metadata.forEach(meta => {
-              // Ensure all fields are strings or numbers, not arrays
-              projects.push({
-                name: typeof meta.name === 'string' ? meta.name : Array.isArray(meta.name) ? meta.name.join(', ') : '',
-                description: typeof meta.description === 'string' ? meta.description : Array.isArray(meta.description) ? meta.description.join(', ') : '',
-                topics: Array.isArray(meta.topics) ? meta.topics : [],
-                stargazers_count: typeof meta.stargazers_count === 'number' ? meta.stargazers_count : 0,
-                forks_count: typeof meta.forks_count === 'number' ? meta.forks_count : 0,
-                html_url: typeof meta.html_url === 'string' ? meta.html_url : '',
-                homepage: typeof meta.homepage === 'string' ? meta.homepage : '',
-              });
-            });
-          }
-        });
-      }
-    });
-  });
-  return projects;
+const get = id => document.getElementById(id);
+let projects = [];
+let filters = { query: '', language: '', topic: '', sort: 'curated' };
+const number = new Intl.NumberFormat('en');
+const dateFormatter = new Intl.DateTimeFormat('en', {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
-
-/**
- * Renders the list of projects to the DOM.
- * @param {Array} projects - Array of project objects to render.
- */
-function renderProjects(projects) {
-  const container = document.getElementById('projects-container');
-  container.innerHTML = '';
-  if (!projects.length) {
-    container.innerHTML = '<div class="loading">No projects found.</div>';
-    return;
-  }
-  const fragment = document.createDocumentFragment();
-  projects.forEach(project => {
-    const card = createProjectCard(project);
-    fragment.appendChild(card);
-  });
-  container.appendChild(fragment);
+function link(url, label, className, name) {
+  const a = el('a', className, label);
+  a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  if (name) a.setAttribute('aria-label', `${label}: ${name} (opens in new tab)`);
+  return a;
 }
-
-/**
- * Creates a DOM element for a single project card.
- * @param {Object} project - Project object.
- * @returns {HTMLElement} DOM element representing the project card.
- */
-function createProjectCard(project) {
-  // Ensure all rendered fields are proper strings, not arrays
-  const safeName = typeof project.name === 'string' ? project.name : Array.isArray(project.name) ? project.name.join(', ') : '';
-  const safeDescription = typeof project.description === 'string' ? project.description : Array.isArray(project.description) ? project.description.join(', ') : '';
-  const safeTopics = Array.isArray(project.topics) ? project.topics : typeof project.topics === 'string' ? [project.topics] : [];
-
-  const card = document.createElement('article');
-  card.className = 'project-card';
-
-  // Title
-  const title = document.createElement('h2');
-  title.className = 'project-title';
-  title.textContent = safeName || 'Unnamed Project';
-  card.appendChild(title);
-
-  // Description
-  const description = document.createElement('p');
-  description.className = 'project-description';
-  description.textContent = safeDescription || 'No description available.';
-  card.appendChild(description);
-
-  // Topics
-  if (safeTopics.length > 0) {
-    const topicsRow = document.createElement('div');
-    topicsRow.className = 'project-topics-row';
-    safeTopics.forEach(topic => {
-      const chip = document.createElement('span');
-      chip.className = 'topic-chip';
-      chip.textContent = topic;
-      topicsRow.appendChild(chip);
-    });
-    card.appendChild(topicsRow);
-  }
-
-  // Metadata fields
-  const metaContainer = document.createElement('div');
-  metaContainer.className = 'project-meta';
-
-  // Stargazers
-  if (typeof project.stargazers_count === 'number') {
-    const stars = document.createElement('span');
-    stars.className = 'project-stars';
-    stars.textContent = `⭐ Stars: ${project.stargazers_count}`;
-    metaContainer.appendChild(stars);
-  }
-
-  // Forks
-  if (typeof project.forks_count === 'number') {
-    const forks = document.createElement('span');
-    forks.className = 'project-forks';
-    forks.textContent = `🍴 Forks: ${project.forks_count}`;
-    metaContainer.appendChild(forks);
-  }
-
-  // (Removed last updated field per requirements)
-
-  card.appendChild(metaContainer);
-
-  // Links
-  const linksContainer = document.createElement('div');
-  linksContainer.className = 'project-links';
-
-  // GitHub URL (html_url)
-  if (project.html_url) {
-    linksContainer.appendChild(createGitHubLink(project.html_url));
-  }
-  // Homepage
-  if (project.homepage && project.homepage !== project.html_url) {
-    linksContainer.appendChild(createRedirectLink(project.homepage, 'Project Homepage'));
-  }
-  // (Removed legacy/hostname link per requirements)
-
-  card.appendChild(linksContainer);
-
-  // Display any other metadata fields not explicitly rendered
-  const knownFields = [
-    'name', 'description', 'topics', 'stargazers_count', 'forks_count', 'updated_at',
-    'html_url', 'homepage', 'hostname', 'github_url', 'provider', 'username', 'repo'
-  ];
-  Object.keys(project).forEach(key => {
-    if (!knownFields.includes(key)) {
-      const extra = document.createElement('div');
-      extra.className = 'project-extra';
-      let value = project[key];
-      // If value is an array of single characters, join as string
-      if (Array.isArray(value) && value.every(c => typeof c === 'string' && c.length === 1)) {
-        value = value.join('');
-      } else if (Array.isArray(value)) {
-        value = value.join(', ');
-      }
-      extra.textContent = `${key}: ${value}`;
-      card.appendChild(extra);
+function formatDate(text) {
+  const time = Date.parse(text);
+  return Number.isFinite(time) ? dateFormatter.format(time) : '';
+}
+function metric(label, value, glyph) {
+  const row = el('span', 'metric');
+  const icon = el('span', 'metric-icon', glyph); icon.setAttribute('aria-hidden','true'); row.append(icon, el('span','',value === null ? '—' : number.format(value)), el('span','sr-only',` ${label}`));
+  if (value === null) row.title = `${label} not available`;
+  else row.title = label;
+  return row;
+}
+function renderCard(p) {
+  const card = el('article','project-card');
+  const top = el('div','card-top');
+  const provider = el('span','provider',p.provider === 'github' ? 'GitHub' : p.provider);
+  const badge = el('span','repo-glyph','⌘'); badge.setAttribute('aria-hidden','true'); top.append(badge,provider);
+  if (p.archived) top.append(el('span','status-chip','Archived'));
+  else if (p.fork) top.append(el('span','status-chip','Fork'));
+  if (p.status !== 'current') top.append(el('span','status-chip warning',p.status === 'stale' ? 'Cached' : 'Unavailable'));
+  card.append(top);
+  const title = el('h3','project-title');
+  title.append(p.repository ? link(p.repository,p.name,'title-link') : el('span','',p.name));
+  card.append(title,el('p','description',p.description || 'Repository description unavailable.'));
+  if (p.topics.length) {
+    const row = el('div','topics');
+    function topicButton(name) { const b=el('button','topic-chip',name); b.type='button'; b.title=`Filter projects by ${name}`; b.addEventListener('click',()=>{get('topic').value=name; update(); get('result-count').scrollIntoView({block:'nearest'}); get('topic').focus({preventScroll:true});}); return b; }
+    p.topics.slice(0,4).forEach(t=>row.append(topicButton(t)));
+    if (p.topics.length>4) {
+      const detail=el('details','more-topics'); const summary=el('summary','topic-chip',`+${p.topics.length-4}`); summary.setAttribute('aria-label',`Show ${p.topics.length-4} more topics for ${p.name}`); const rest=el('div','topic-overflow');p.topics.slice(4).forEach(t=>rest.append(topicButton(t)));detail.append(summary,rest);row.append(detail);
     }
-  });
-
+    card.append(row);
+  }
+  const info=el('div','project-info');
+  if (p.language) info.append(el('span','language',p.language));
+  if (p.license) info.append(el('span','licence',p.license));
+  if (formatDate(p.updatedAt)) info.append(el('span','updated',`Updated ${formatDate(p.updatedAt)}`));
+  if (info.childNodes.length) card.append(info);
+  const bottom=el('div','card-bottom');
+  const counts=el('div','counts');counts.append(metric('stars',p.stars,'☆'), metric('forks',p.forks,'⑂'));bottom.append(counts);
+  const actions=el('div','card-actions');
+  if (p.repository) actions.append(link(p.repository,'Source ↗','button source',p.name));
+  if (p.homepage) actions.append(link(p.homepage,'Website ↗','button website',p.name));
+  bottom.append(actions);card.append(bottom);
   return card;
 }
-
-/**
- * Creates a GitHub link element.
- * @param {string} githubUrl - The GitHub URL for the project.
- * @returns {HTMLElement} Anchor element linking to GitHub.
- */
-function createGitHubLink(githubUrl) {
-  const link = document.createElement('a');
-  link.href = githubUrl;
-  link.className = 'project-link github-link';
-  link.textContent = 'View on GitHub';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', 'View project on GitHub (opens in new tab)');
-  link.setAttribute('tabindex', '0');
-  return link;
+function state(title, description, action) {
+  const panel=el('div','state');panel.append(el('h3','',title),el('p','',description));
+  if (action) {const button=el('button','button secondary',action.label);button.type='button';button.addEventListener('click',action.run);panel.append(button);}
+  return panel;
 }
-
-/**
- * Creates a redirect link to the project's website.
- * @param {string} hostname - The hostname for the project.
- * @returns {HTMLElement} Anchor element linking to the project's website.
- */
-function createRedirectLink(url, label = 'Visit Project Website') {
-  const link = document.createElement('a');
-  link.href = url;
-  link.className = 'project-link redirect-link';
-  link.textContent = label;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', `${label} (opens in new tab)`);
-  link.setAttribute('tabindex', '0');
-  return link;
+function draw() {
+  const visible = filterProjects(projects,filters);
+  const container = get('projects-container');container.replaceChildren();
+  get('result-count').textContent = `${number.format(visible.length)} of ${number.format(projects.length)} projects`;
+  get('clear-filters').hidden = !filters.query && !filters.language && !filters.topic && filters.sort==='curated';
+  if (!visible.length) container.append(state(projects.length ? 'No matching projects' : 'No projects to show', projects.length ? 'Try another search or clear your filters.' : 'The catalog has no public entries right now.', {label:projects.length?'Clear filters':'Retry',run:projects.length?reset:initialize}));
+  else {const fragment=document.createDocumentFragment();visible.forEach(p=>fragment.append(renderCard(p)));container.append(fragment);}
 }
-
-/**
- * Displays an error message to the user.
- * @param {string} message - Error message to display.
- */
-function displayError(message) {
-  const container = document.getElementById('projects-container');
-  container.innerHTML = `<div class="error">${message}</div>`;
+function update() {
+  filters = {query:get('search').value,language:get('language').value,topic:get('topic').value,sort:get('sort').value};
+  const params = new URLSearchParams(location.search);
+  for(const [key,value] of Object.entries(filters)){const name=key==='query'?'q':key;if(!value||value==='curated')params.delete(name);else params.set(name,value);}
+  const query=params.toString();history.replaceState(null,'',location.pathname+(query?'?'+query:'')+location.hash);
+  draw();
 }
-
-/**
- * Initializes the project showcase.
- */
-async function initializeProjectShowcase() {
+function reset() {get('search').value='';get('language').value='';get('topic').value='';get('sort').value='curated';update();get('search').focus();}
+function setupOptions(id, values) {
+  const control=get(id);while(control.options.length>1)control.remove(1);
+  [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b)).forEach(v=>{const option=el('option','',v);option.value=v;control.append(option);});
+}
+async function initialize() {
+  get('projects-container').replaceChildren(el('div','state loading','Loading projects…'));
+  get('result-count').textContent='Loading projects…';
   try {
-    const projects = await fetchProjects();
-    renderProjects(projects);
-  } catch (error) {
-    displayError('Failed to load projects. Please try again later.');
-    console.error('Error initializing project showcase:', error);
+    const response=await fetch('/data/projects.json',{cache:'no-cache'});
+    if(!response.ok)throw new Error('Catalog request failed');
+    const data=await response.json();
+    if(!Array.isArray(data))throw new Error('Invalid catalog');
+    projects=normalizeCatalog(data);
+    get('stat-projects').textContent=number.format(projects.length);
+    get('stat-stars').textContent=projects.some(p=>p.stars!==null)?number.format(projects.reduce((s,p)=>s+(p.stars??0),0)):'—';
+    get('stat-forks').textContent=projects.some(p=>p.forks!==null)?number.format(projects.reduce((s,p)=>s+(p.forks??0),0)):'—';
+    const dated=projects.map(p=>Date.parse(p.fetchedAt)).filter(Number.isFinite);
+    const last=dated.length ? formatDate(new Date(Math.max(...dated)).toISOString()) : '';
+    get('snapshot-note').textContent=last?`Latest metadata snapshot · ${last}. Counts are not live.`:'Saved metadata snapshot. Counts are not live.';
+    const unavailable=projects.filter(p=>p.status!=='current'||p.stars===null||p.forks===null).length;
+    get('metadata-warning').hidden = !unavailable;
+    get('metadata-warning').textContent = unavailable ? `${unavailable} project${unavailable===1?' has':'s have'} unavailable or cached metadata. Unknown counts are shown as —, never zero.` : '';
+    setupOptions('language',projects.map(p=>p.language));setupOptions('topic',projects.flatMap(p=>p.topics));
+    const params=new URLSearchParams(location.search);
+    get('search').value=params.get('q')||'';
+    for(const id of ['language','topic','sort']) {const value=params.get(id);if(value&&[...get(id).options].some(o=>o.value===value))get(id).value=value;}
+    update();
+  }catch{
+    get('result-count').textContent='Unable to load projects';
+    get('snapshot-note').textContent='Catalog unavailable.';
+    get('projects-container').replaceChildren(state('Could not load the catalog','Your connection or the server may be temporarily unavailable.',{label:'Try again',run:initialize}));
   }
 }
-
-document.addEventListener('DOMContentLoaded', initializeProjectShowcase);
+get('filters').addEventListener('submit',event=>{event.preventDefault();update();});
+get('search').addEventListener('input',update);for(const id of ['language','topic','sort'])get(id).addEventListener('change',update);
+get('clear-filters').addEventListener('click',reset);
+function setTheme(theme){document.documentElement.dataset.theme=theme;const label=theme==='dark'?'Switch to light theme':'Switch to dark theme';get('theme').setAttribute('aria-label',label);get('theme').firstElementChild.textContent=theme==='dark'?'☀':'☾';try{localStorage.setItem('osp-theme',theme);}catch{}}
+try{const saved=localStorage.getItem('osp-theme');if(saved==='light'||saved==='dark')setTheme(saved);}catch{}
+get('theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+get('copy-markdown').addEventListener('click',async()=>{const button=get('copy-markdown'),status=get('copy-status');button.disabled=true;status.textContent='Preparing Markdown…';try{const res=await fetch('/',{headers:{Accept:'text/markdown'}});if(!res.ok||!res.headers.get('content-type')?.includes('text/markdown'))throw new Error('Markdown not available');const markdown=await res.text();if(navigator.clipboard){await navigator.clipboard.writeText(markdown);status.textContent='Markdown copied.';}else{const file=new Blob([markdown],{type:'text/markdown'});const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='open-source-projects.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);status.textContent='Markdown downloaded.';}}catch{status.textContent='Could not copy Markdown. Request the site with Accept: text/markdown.';}finally{button.disabled=false;}});
+initialize();

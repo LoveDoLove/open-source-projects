@@ -1,66 +1,59 @@
-export default {
-	async fetch(request, env) {
-		const { pathname } = new URL(request.url);
-		const accept = request.headers.get("accept") || "";
-		const wantsMarkdown =
-			accept.includes("text/markdown") &&
-			(pathname === "/" || pathname === "/index.html");
+import { normalizeCatalog } from '../public/catalog.mjs';
 
-		if (wantsMarkdown) {
-			const dataRes = await env.ASSETS.fetch(
-				new URL("/data/projects.json", request.url),
-			);
-			if (dataRes.ok) {
-				const md = renderMarkdown(await dataRes.json());
-				return new Response(md, {
-					headers: {
-						"content-type": "text/markdown; charset=utf-8",
-						vary: "Accept",
-						"cache-control": "public, max-age=3600",
-						"x-markdown-tokens": String(Math.ceil(md.length / 4)),
-					},
-				});
-			}
-		}
-
-		return env.ASSETS.fetch(request);
-	},
-};
-
-function renderMarkdown(accounts) {
-	const lines = [
-		"# Open Source Projects Showcase",
-		"",
-		"Discover and explore our collection of open source projects.",
-		"",
-	];
-
-	for (const group of accounts) {
-		for (const provider of Object.keys(group)) {
-			for (const account of group[provider]) {
-				for (const p of account.metadata || []) {
-					lines.push(`## [${p.name}](${p.html_url})`, "");
-					if (p.description) lines.push(p.description, "");
-					lines.push(
-						`⭐ ${p.stargazers_count ?? 0} · 🍴 ${p.forks_count ?? 0}` +
-							(p.updated_at
-								? ` · Updated: ${p.updated_at.slice(0, 10)}`
-								: ""),
-						"",
-					);
-					if (Array.isArray(p.topics) && p.topics.length) {
-						lines.push(
-							`Topics: ${p.topics.map((t) => `\`${t}\``).join(", ")}`,
-							"",
-						);
-					}
-					if (p.homepage && p.homepage !== p.html_url) {
-						lines.push(`Homepage: <${p.homepage}>`, "");
-					}
-				}
-			}
-		}
-	}
-
-	return lines.join("\n");
+export function acceptsMarkdown(accept = '') {
+  let markdown = -1, html = -1;
+  for (const range of accept.split(',')) {
+    const [type, ...params] = range.trim().toLowerCase().split(';');
+    const qParam = params.find(p => p.trim().startsWith('q='));
+    const q = qParam ? Number(qParam.trim().slice(2)) : 1;
+    if (!Number.isFinite(q) || q <= 0 || q > 1) continue;
+    if (type.trim() === 'text/markdown') markdown = Math.max(markdown, q);
+    if (type.trim() === 'text/html' || type.trim() === 'application/xhtml+xml') html = Math.max(html, q);
+  }
+  return markdown > 0 && markdown >= html;
 }
+const mdText = value => String(value || '').replace(/[\\`*_{}\[\]<>#|]/g, '\\$&').replace(/\r?\n/g, ' ');
+const mdLink = url => url.replace(/[()<>]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+export function renderMarkdown(accounts) {
+  const projects = normalizeCatalog(accounts);
+  const lines = ['# Open Source Projects', '', 'A curated catalog by LoveDoLove. Browse source repositories, topics, and project resources.', ''];
+  for (const p of projects) {
+    lines.push(p.repository ? `## [${mdText(p.name)}](${mdLink(p.repository)})` : `## ${mdText(p.name)}`, '');
+    if (p.description) lines.push(mdText(p.description), '');
+    if (p.status !== 'current') lines.push(p.status === 'stale' ? 'Metadata: last known snapshot.' : 'Metadata unavailable; statistics are unknown.', '');
+    const fields = [p.language && `Language: ${mdText(p.language)}`, p.license && `License: ${mdText(p.license)}`,
+      p.stars !== null && `Stars: ${p.stars}`, p.forks !== null && `Forks: ${p.forks}`,
+      p.updatedAt && `Updated: ${mdText(p.updatedAt.slice(0, 10))}`].filter(Boolean);
+    if (fields.length) lines.push(fields.join(' · '), '');
+    if (p.topics.length) lines.push('Topics: ' + p.topics.map(mdText).join(', '), '');
+    if (p.homepage) lines.push(`Project resource: <${mdLink(p.homepage)}>`, '');
+  }
+  return lines.join('\n');
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const root = url.pathname === '/' || url.pathname === '/index.html';
+    if (!root) return env.ASSETS.fetch(request);
+    if (['GET', 'HEAD'].includes(request.method) && acceptsMarkdown(request.headers.get('accept') || '')) {
+      try {
+        const res = await env.ASSETS.fetch(new URL('/data/projects.json', url));
+        if (!res.ok) throw Error('Catalog unavailable');
+        const md = renderMarkdown(await res.json());
+        return new Response(request.method === 'HEAD' ? null : md, {headers: {
+          'content-type':'text/markdown; charset=utf-8', 'vary':'Accept',
+          'cache-control':'public, max-age=3600', 'x-markdown-tokens':String(Math.ceil(md.length / 4)),
+        }});
+      } catch {
+        return new Response(request.method === 'HEAD' ? null : 'The repository catalog is temporarily unavailable.\n', {status:503,headers:{'content-type':'text/markdown; charset=utf-8','vary':'Accept','cache-control':'no-store'}});
+      }
+    }
+    const response = await env.ASSETS.fetch(request);
+    const headers = new Headers(response.headers);
+    const vary = headers.get('vary') || '';
+    if (!vary.split(',').some(v => ['accept','*'].includes(v.trim().toLowerCase()))) headers.append('vary', 'Accept');
+    return new Response(response.body, {status:response.status,statusText:response.statusText,headers});
+  }
+};

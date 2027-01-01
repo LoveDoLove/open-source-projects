@@ -191,9 +191,9 @@ This configuration guarantees that `src/index.js` inspects the HTTP headers for 
 ### 5.2 Resilient metadata harvesting
 The script `scripts/fetchRepoMetadata.js` executes inside Node.js environments:
 - In Node.js 18 and newer, it utilizes global `fetch`.
-- In legacy runtimes, it falls back to `node-fetch`.
-- It supports optional bearer token authentication via `process.env.GITHUB_TOKEN`, raising API quota from 60 requests/hour to 5,000 requests/hour.
-- When an individual repository fetch fails, the script captures the error, outputs a diagnostic warning, constructs a valid zeroed placeholder, and completes processing. This protects the deployment from total pipeline halts caused by transient upstream GitHub API rate limits.
+- Use Node.js 20+ for local execution.
+- It supports optional bearer token authentication via `process.env.GITHUB_TOKEN`, using GitHub-provided authentication in CI. Actual quotas depend on the token and environment.
+- When an individual repository fetch fails, the script captures the error, outputs a diagnostic warning, retains a verified cached snapshot or marks data unavailable without inventing zero counts. A total transient failure stops before overwriting the saved catalog. Private and missing repositories are omitted.
 
 ### 5.3 Atomic commit-folding CI algorithm
 Daily cron jobs can introduce excessive commit clutter. The workflow in `.github/workflows/fetch-repo-metadata.yml` executes an atomic folding algorithm:
@@ -209,18 +209,18 @@ Daily cron jobs can introduce excessive commit clutter. The workflow in `.github
 ## 6. Performance, economics, and security
 
 ### 6.1 Performance metrics
-- **Static asset delivery:** Sub-20ms global latency served from Cloudflare edge caches.
-- **Worker Markdown rendering:** Sub-5ms execution time with zero cold-start penalty on Cloudflare V8 isolates.
-- **Payload efficiency:** The entire project directory consumes approximately 3 KB in Markdown, compared to over 45 KB for typical client-rendered frameworks.
+- **Static delivery:** The frontend ships lightweight HTML, CSS and JavaScript from Cloudflare Static Assets.
+- **Markdown rendering:** Only catalog data is emitted; no page markup or browser assets are needed.
+- **Measurement:** Actual latency, transfer size and token savings vary; they require independent measurements.
 
 ### 6.2 Economic model
-OSPS runs entirely within free-tier operational limits:
+OSPS is designed to fit low-volume hosting and CI usage; actual limits and charges depend on the account and current provider plans:
 - Cloudflare Workers Free Tier provides 100,000 worker requests per day and unlimited static asset bandwidth.
 - GitHub Actions provides sufficient free runner minutes to execute the once-daily metadata synchronization.
-- Hosting cost is zero dollars per month.
+- Hosting cost depends on usage and the selected plan.
 
 ### 6.3 Security posture
-- **Zero backend attack surface:** There are no databases, server daemons, or runtime containers to compromise.
+- **Reduced backend surface:** There are no databases, server daemons, or runtime containers to compromise.
 - **Read-only edge execution:** The worker runtime performs only read operations against static assets.
 - **Isolated credentials:** GitHub API tokens are confined strictly to CI execution environments and never embedded into client code or worker bundles.
 
@@ -231,8 +231,8 @@ OSPS runs entirely within free-tier operational limits:
 ### Phase 1: Multi-provider federation
 Activate the currently dormant `gitlab`, `gitee`, and `bitbucket` structures in `data/projects.json` with provider-specific API fetchers in `scripts/fetchRepoMetadata.js`.
 
-### Phase 2: Client-side search and topic filtering
-Introduce an accessible, dependency-free client filter that enables instant search by project name, description, and topic chips without server round-trips.
+### Phase 2: Client-side search and topic filtering (implemented)
+The accessible client supports instant search, language and topic filters, and sorting without another server request.
 
 ### Phase 3: WebMCP and agent discovery endpoints
 Expose standardized discovery endpoints (`/.well-known/ai-plugin.json` or WebMCP endpoints) to allow coding agents to query specific project metadata programmatically.
