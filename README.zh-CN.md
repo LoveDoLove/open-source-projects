@@ -14,7 +14,7 @@
 
 ## 项目定位
 
-网站自动发现指定 GitHub 账号拥有的全部公开仓库，包括原创、Fork 与归档项目，无需逐个维护仓库名。当前展示 LoveDoLove 的公开项目，不发布私有仓库。
+网站自动发现指定 GitHub 账号拥有的公开仓库，支持选择是否包含 Fork 并标注归档项目，无需逐个维护仓库名。当前仅展示 LoveDoLove 的原创公开仓库，不发布 Fork 或私有仓库。
 
 - **项目发现**：通过名称、简介、语言与主题搜索筛选，支持仓库类型筛选；默认活跃原创优先，亦可按 Stars、更新时间和名称排序。
 - **仓库详情**：直接访问源代码和项目资源，查看语言、许可证与已保存的 GitHub 元数据。
@@ -79,13 +79,13 @@ pnpm run deploy --dry-run
 [
   {
     "github": [
-      { "username": "LoveDoLove", "discover": "public", "includeForks": true }
+      { "username": "LoveDoLove", "discover": "public", "includeForks": false }
     ]
   }
 ]
 ```
 
-无需逐个添加仓库名。将 `includeForks` 设为 `false` 可仅展示原创仓库。新公开仓库会在下一次定时或手动同步后出现；已删除或转为私有的仓库在成功扫描后移除。
+无需逐个添加仓库名。默认 `includeForks: false` 仅展示原创仓库；如需包含公开 Fork，可设为 `true`。新公开仓库会在下一次定时或手动同步后出现；已删除或转为私有的仓库在成功扫描后移除。
 
 ```bash
 node scripts/fetchRepoMetadata.js

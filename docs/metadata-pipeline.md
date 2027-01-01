@@ -1,6 +1,6 @@
 # Automatic metadata discovery
 
-The source of truth is `data/projects.json`. Configure a GitHub account once with `discover: "public"`; set `includeForks: false` for original repositories only. The default deployment includes original, forked and archived public repositories owned by LoveDoLove.
+The source of truth is `data/projects.json`. Configure a GitHub account once with `discover: "public"`; set `includeForks: false` for original repositories only. The default deployment includes original public repositories owned by LoveDoLove, including archived originals; forked repositories are excluded.
 
 ## Data flow
 

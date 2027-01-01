@@ -4,7 +4,7 @@
       {
         "username": "LoveDoLove",
         "discover": "public",
-        "includeForks": true
+        "includeForks": false
       }
     ],
     "gitlab": [],

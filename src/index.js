@@ -17,7 +17,7 @@ const mdLink = url => url.replace(/[()<>]/g, c => '%' + c.charCodeAt(0).toString
 
 export function renderMarkdown(accounts) {
   const projects = filterProjects(normalizeCatalog(accounts));
-  const lines = ['# Open Source Projects', '', 'An automatically discovered catalog of public repositories owned by LoveDoLove. Originals, forks and archived repositories are identified.', ''];
+  const lines = ['# Open Source Projects', '', 'An automatically discovered catalog of public repositories owned by LoveDoLove. Repository provenance and archived status are identified.', ''];
   for (const p of projects) {
     lines.push(p.repository ? `## [${mdText(p.name)}](${mdLink(p.repository)})` : `## ${mdText(p.name)}`, '');
     if (p.description) lines.push(mdText(p.description), '');

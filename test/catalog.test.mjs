@@ -33,3 +33,10 @@ test('public discovery includes forks and labels, and excludes private/foreign r
  const projects=normalizeCatalog(output.output);
  assert.equal(projects.length,3);assert.deepEqual(filterProjects(projects).map(x=>x.name),['original','forked','archived']);assert.deepEqual(filterProjects(projects,{type:'fork'}).map(x=>x.name),['forked']);
 });
+
+test('public discovery excludes forks when includeForks is false while keeping archived originals',async()=>{
+ const row=(name,fork=false,archived=false)=>({name,owner:{login:'demo'},private:false,visibility:'public',html_url:'https://github.com/demo/'+name,fork,archived});
+ const config=[{github:[{username:'demo',discover:'public',includeForks:false}]}];
+ const result=await syncCatalog(config,[],undefined,'2027-01-01T00:00:00Z',async()=>[row('forked',true),row('original'),row('archived',false,true)]);
+ assert.deepEqual(normalizeCatalog(result.output).map(x=>x.name).sort(),['archived','original']);
+});

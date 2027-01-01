@@ -2,7 +2,7 @@
   <img src="images/icon.png" width="88" height="88" alt="Open Source Projects logo">
   <h1>Open Source Projects</h1>
   <p><strong>An automatic GitHub repository showcase for developers, portfolios, and coding agents.</strong></p>
-  <p>Automatically discover every public repository under a GitHub account, then browse a responsive project catalog or consume structured Markdown.</p>
+  <p>Automatically discover public repositories under a GitHub account, then browse a responsive project catalog or consume structured Markdown.</p>
   <p>
     <a href="https://lovedolove.qzz.io/"><strong>Explore the live showcase →</strong></a>
     · <a href="README.zh-CN.md">简体中文</a>
@@ -25,7 +25,7 @@
 
 ## What this project does
 
-Open Source Projects automatically discovers public repositories owned by a configured GitHub account, including originals, forks, and archived projects. It helps developers publish a living portfolio without maintaining individual repository names. This deployment showcases LoveDoLove’s public projects, while private repositories are never included.
+Open Source Projects automatically discovers public repositories owned by a configured GitHub account, with optional fork inclusion and archived-project labels. It helps developers publish a living portfolio without maintaining individual repository names. This deployment showcases LoveDoLove’s original public projects only; forks and private repositories are excluded.
 
 - **Discover:** search names, descriptions, topics, and languages; filter by repository type, language, or topic; sort automatically with active originals first, or choose stars, update date, or name.
 - **Explore:** open the source repository or the project resource, see repository languages, licenses, and saved GitHub metadata.
@@ -95,13 +95,13 @@ Set the account in [`data/projects.json`](data/projects.json). No individual rep
 [
   {
     "github": [
-      { "username": "LoveDoLove", "discover": "public", "includeForks": true }
+      { "username": "LoveDoLove", "discover": "public", "includeForks": false }
     ]
   }
 ]
 ```
 
-Set `includeForks` to `false` if your catalog should show originals only. New public repositories appear on the next scheduled or manually dispatched metadata refresh; removed and private repositories are omitted after a successful full scan.
+The default `includeForks: false` shows originals only. Set it to `true` if you want to include public forks. New public repositories appear on the next scheduled or manually dispatched metadata refresh; removed and private repositories are omitted after a successful full scan.
 
 ```bash
 node scripts/fetchRepoMetadata.js
