@@ -48,3 +48,15 @@ export function filterProjects(projects, { query = '', language = '', topic = ''
   if (sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name));
   return result;
 }
+
+// Interpret shared filter URLs consistently before and after hydration.
+export function readCatalogFilters(projects, params) {
+  const allowed = {
+    type: new Set(['original','fork','archived']),
+    language: new Set(projects.map(p => p.language).filter(Boolean)),
+    topic: new Set(projects.flatMap(p => p.topics)),
+    sort: new Set(['recommended','stars','updated','name'])
+  };
+  const value = key => allowed[key].has(params.get(key)) ? params.get(key) : '';
+  return { query: params.get('q') || '', type:value('type'), language:value('language'), topic:value('topic'), sort:value('sort') || 'recommended' };
+}

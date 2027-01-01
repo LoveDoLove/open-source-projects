@@ -6,43 +6,17 @@ This document explains the runtime architecture and edge content delivery model 
 
 The application runs on Cloudflare Workers using the Static Assets feature. It serves two distinct client types from a single edge endpoint:
 
-1. Web browsers receive an accessible, static HTML/CSS/JavaScript single-page application.
+1. Web browsers and crawlers receive a complete, accessible HTML catalog rendered from the deployed metadata snapshot; JavaScript adds filtering, sorting and pagination.
 2. AI agents and HTTP clients requesting Markdown receive structured, token-efficient Markdown without HTML boilerplate.
 
 ```
-                          +------------------------+
-                          |   Incoming HTTP Request|
-                          +-----------+------------+
-                                      |
-                                      v
-                          +-----------+------------+
-                          | Cloudflare Edge Worker |
-                          |     (src/index.js)     |
-                          +-----------+------------+
-                                      |
-            +-------------------------+-------------------------+
-            |                                                   |
-Accept: text/markdown                               Other Accept headers
-on / or /index.html                                 (e.g., text/html)
-            |                                                   |
-            v                                                   v
-+-----------+------------+                          +-----------+------------+
-| Fetch /data/           |                          | Pass through to        |
-| projects.json from     |                          | env.ASSETS.fetch()     |
-| env.ASSETS             |                          +-----------+------------+
-+-----------+------------+                                      |
-            |                                                   v
-            v                                       +-----------+------------+
-| Transform JSON into    |                          | Serve public/index.html|
-| clean Markdown document|                          | and static assets      |
-+-----------+------------+                          +-----------+------------+
-            |                                                   |
-            v                                                   v
-+-----------+------------+                          +-----------+------------+
-| Response with headers: |                          | Client-side JavaScript |
-| - Vary: Accept         |                          | fetches projects.json  |
-| - x-markdown-tokens    |                          | and renders cards      |
-+------------------------+                          +------------------------+
+GET / or HEAD / -> Cloudflare Worker
+  ├─ Accept: text/markdown -> ASSETS /data/projects.json -> Markdown
+  └─ HTML -> ASSETS /index.html + /data/projects.json
+            -> rendered cards, metadata and embedded snapshot
+            -> browser hydrates filters and Show more
+GET /index.html -> permanent redirect to /
+Other paths -> Cloudflare Static Assets
 ```
 
 ## Edge runtime and routing
@@ -72,7 +46,7 @@ The `run_worker_first` array is essential. By default, Cloudflare Workers serves
 
 AI coding assistants and LLM crawlers frequently consume web pages to gather context. Scraping raw HTML consumes thousands of tokens on navigation, scripts, and markup wrappers.
 
-When a client sends an HTTP request with `Accept: text/markdown` to `/` or `/index.html`, `src/index.js` intercepts the request:
+When a client sends an HTTP request with `Accept: text/markdown` to `/`, `src/index.js` intercepts the request. The legacy `/index.html` URL redirects to `/` with query parameters preserved:
 
 1. It reads `/data/projects.json` directly from the internal `env.ASSETS` binding.
 2. It parses the JSON payload containing repository metadata.
@@ -86,13 +60,13 @@ When a client sends an HTTP request with `Accept: text/markdown` to `/` or `/ind
 
 ### Static asset pass-through
 
-For all other requests, including standard browser page views, image assets, scripts, and styles, the worker calls:
+For assets outside the root routes, including images, scripts, styles and JSON, the worker calls:
 
 ```javascript
 return env.ASSETS.fetch(request);
 ```
 
-Static assets outside the root routes are served by the asset binding; root HTML adds `Vary: Accept` to keep negotiated representations distinct.
+Root HTML is rendered via `src/seo.mjs` from the template and snapshot in the local asset binding. It adds `Vary: Accept` to keep negotiated representations distinct, returns a temporary 503 when the snapshot is unavailable, and marks filter-specific URLs noindex. No live external API call is made during a visit.
 
 ## Client-side architecture
 
@@ -100,17 +74,17 @@ The browser experience uses plain web standards without a frontend framework. Th
 
 ### Entry points
 
-- `public/index.html`: semantic HTML layout with an accessible container (`<section id="projects-container">`).
+- `public/index.html`: semantic HTML shell with an accessible project-list container and render markers.
 - `public/style.css` and `public/style.min.css`: modern card layout with CSS grid, custom properties, and responsive breakpoints.
-- `public/index.js` and `public/index.min.js`: client script that runs after DOM content loads.
+- `public/index.js` and `public/index.min.js`: client script that hydrates the embedded snapshot.
+- `public/render.mjs`: shared safe card markup and statistics rendering for both HTML and JavaScript.
 
 ### Hydration sequence
 
-1. The browser loads `index.html` and displays a lightweight loading placeholder.
-2. `index.min.js` issues a `fetch('/data/projects.json')` call.
-3. The script iterates over the returned project records.
-4. For each project, it builds a semantic DOM card containing repository metadata, topic chips, and external links.
-5. The script appends all generated elements to the document using a single `DocumentFragment` to avoid layout thrashing.
+1. The Worker renders every matching repository card using the same normalized, sorted metadata that powers Markdown and safe public links. The initial HTML includes name, description and crawlable repository links without JavaScript.
+2. The browser parses the embedded JSON snapshot, avoiding a duplicate initial asset fetch, and enables all filters.
+3. The browser renders the same shared card markup and keeps pagination-hidden cards in the DOM; Show more reveals additional cards. Without JavaScript, all matching repository links remain accessible.
+4. A failed later refresh preserves already-rendered cards and links where possible; the raw JSON endpoint remains an explicit retry fallback.
 
 ## Catalog reliability and interaction
 

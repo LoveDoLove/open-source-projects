@@ -1,4 +1,5 @@
 import { normalizeCatalog, filterProjects } from '../public/catalog.mjs';
+import { isFiltered, renderCatalogPage, renderCatalogError } from './seo.mjs';
 
 export function acceptsMarkdown(accept = '') {
   let markdown = -1, html = -1;
@@ -37,7 +38,14 @@ export default {
     const url = new URL(request.url);
     const root = url.pathname === '/' || url.pathname === '/index.html';
     if (!root) return env.ASSETS.fetch(request);
-    if (['GET', 'HEAD'].includes(request.method) && acceptsMarkdown(request.headers.get('accept') || '')) {
+    const readMethod = ['GET', 'HEAD'].includes(request.method);
+    if (!readMethod) return env.ASSETS.fetch(request);
+    if (url.pathname === '/index.html') {
+      const canonical = new URL('/', url);
+      canonical.search = url.search;
+      return Response.redirect(canonical, 308);
+    }
+    if (acceptsMarkdown(request.headers.get('accept') || '')) {
       try {
         const res = await env.ASSETS.fetch(new URL('/data/projects.json', url));
         if (!res.ok) throw Error('Catalog unavailable');
@@ -50,10 +58,28 @@ export default {
         return new Response(request.method === 'HEAD' ? null : 'The repository catalog is temporarily unavailable.\n', {status:503,headers:{'content-type':'text/markdown; charset=utf-8','vary':'Accept','cache-control':'no-store'}});
       }
     }
-    const response = await env.ASSETS.fetch(request);
+    // Both humans and crawlers receive the same complete, rendered catalog.
+    // Pull the immutable deployed snapshot and shell from the local asset binding.
+    const response = await env.ASSETS.fetch(new URL('/', url));
     const headers = new Headers(response.headers);
     const vary = headers.get('vary') || '';
     if (!vary.split(',').some(v => ['accept','*'].includes(v.trim().toLowerCase()))) headers.append('vary', 'Accept');
-    return new Response(response.body, {status:response.status,statusText:response.statusText,headers});
+    if (!response.ok) return new Response(request.method === 'HEAD' ? null : response.body,{status:response.status,headers});
+    const template = await response.text();
+    // Asset shell validators/content length do not describe the rendered HTML.
+    for (const key of ['etag','last-modified','content-length','content-encoding']) headers.delete(key);
+    headers.set('content-type','text/html; charset=utf-8');
+    headers.set('cache-control','public, max-age=0, must-revalidate');
+    if (isFiltered(url)) headers.set('x-robots-tag','noindex, follow');
+    try {
+      const snapshot = await env.ASSETS.fetch(new URL('/data/projects.json', url));
+      if (!snapshot.ok) throw Error('Catalog unavailable');
+      const html = renderCatalogPage(template,await snapshot.json(),url);
+      return new Response(request.method === 'HEAD' ? null : html,{headers});
+    } catch {
+      headers.set('cache-control','no-store');
+      headers.set('retry-after','60');
+      return new Response(request.method === 'HEAD' ? null : renderCatalogError(template),{status:503,headers});
+    }
   }
 };

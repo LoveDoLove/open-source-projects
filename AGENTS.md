@@ -11,7 +11,7 @@ Repo language: English. Package manager: pnpm. Deployment platform: Cloudflare W
 - **Dev server:** `pnpm dev` (wraps `wrangler dev` on `http://localhost:8787`).
 - **Production deploy:** `pnpm run deploy` (runs `wrangler deploy`). Routine deploys are automatic via Cloudflare Workers Git integration on push to `main`.
 - **Metadata sync:** `node scripts/fetchRepoMetadata.js` (fetches repository statistics from GitHub REST API).
-- **Data flow:** `data/projects.json` (source of truth) -> `scripts/fetchRepoMetadata.js` -> `public/data/projects.json` -> rendered by browser cards or edge Markdown worker.
+- **Data flow:** `data/projects.json` (source of truth) -> `scripts/fetchRepoMetadata.js` -> `public/data/projects.json` -> rendered by the HTML/Markdown Worker from the same deployed snapshot; browser hydrates interactive cards.
 - **Live URL:** https://lovedolove.qzz.io
 - **Agent Markdown test:** `curl -H "Accept: text/markdown" https://lovedolove.qzz.io`
 
@@ -19,7 +19,7 @@ Repo language: English. Package manager: pnpm. Deployment platform: Cloudflare W
 
 Detailed technical specifications live in the `docs/` directory. Consult them for deep dives:
 
-- [System architecture](docs/architecture.md): Cloudflare Workers runtime, Static Assets binding (`env.ASSETS`), `run_worker_first` routing, content negotiation, and client-side DOM rendering.
+- [System architecture](docs/architecture.md): Cloudflare Workers runtime, Static Assets binding (`env.ASSETS`), `run_worker_first` routing, content negotiation, server-rendered cards, and client hydration.
 - [Metadata pipeline and automation](docs/metadata-pipeline.md): Source schema, GitHub API rate limits, error fallbacks, and the atomic commit-folding CI workflow in `.github/workflows/fetch-repo-metadata.yml`.
 - [Deployment and observability](docs/deployment.md): Cloudflare Workers Git integration, Wrangler configuration, and observability metrics.
 - [Contributing guide](docs/contributing.md): Adding repositories, local development setup, code formatting, and pull request workflow.
@@ -28,7 +28,7 @@ Detailed technical specifications live in the `docs/` directory. Consult them fo
 ## Key invariants and rules
 
 1. **Source of truth:** Configure account-level public discovery in `data/projects.json`. Do not maintain an individual list when discovery is enabled. Never hand-edit `public/data/projects.json`; CI regenerates it after a successful complete scan.
-2. **Edge content negotiation:** The configuration `run_worker_first: ["/", "/index.html"]` in `wrangler.jsonc` is load-bearing. Without it, Cloudflare edge serves static assets directly and `src/index.js` never executes for root requests. Do not remove or change it without testing `Accept: text/markdown`.
+2. **Edge content negotiation:** The configuration `run_worker_first: ["/", "/index.html"]` in `wrangler.jsonc` is load-bearing. Without it, Cloudflare edge serves the unrendered shell directly and `src/index.js` never executes for root requests. Do not remove or change it without testing `Accept: text/markdown`.
 3. **Dual frontend files:** The repository maintains unminified source files (`public/index.js`, `public/style.css`) and minified files (`public/index.min.js`, `public/style.min.css`). Bundle the browser JS with `public/catalog.mjs` when generating the minified JS. After editing JavaScript or CSS, run `pnpm build:assets` and `pnpm test`.
 4. **Pnpm workspace configuration:** `pnpm-workspace.yaml` specifies `packages: ['.']`. Cloudflare Workers CI runs pnpm 10.11.1, which fails without this file.
 5. **Ignored build dependencies:** `package.json` and `pnpm-workspace.yaml` define `ignoredBuiltDependencies: [esbuild, sharp, workerd]` to keep pnpm builds deterministic across versions.

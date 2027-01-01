@@ -3,23 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore LoveDoLove's automatically updated public repositories: coding-agent tooling, Cloudflare utilities, FreeBSD release pipelines and GitHub automation.">
+  <meta name="description" content="Explore LoveDoLove's automatically updated public GitHub repositories: developer tools, Cloudflare utilities, AI coding-agent tooling and automation.">
   <meta name="theme-color" content="#111720">
   <link rel="canonical" href="https://lovedolove.qzz.io/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Open Source Projects · LoveDoLove">
-  <meta property="og:description" content="Find open source tooling, discover repositories, and browse the source.">
+  <meta property="og:site_name" content="LoveDoLove Open Source Projects">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="LoveDoLove Open Source Projects">
+  <meta property="og:description" content="Explore LoveDoLove's automatically updated public GitHub repositories: developer tools, Cloudflare utilities, AI coding-agent tooling and automation.">
   <meta property="og:url" content="https://lovedolove.qzz.io/">
   <meta property="og:image" content="https://lovedolove.qzz.io/social-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LoveDoLove Open Source Projects showcase">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Open Source Projects · LoveDoLove">
-  <meta name="twitter:description" content="A curated collection of open source projects.">
+  <meta name="twitter:title" content="LoveDoLove Open Source Projects">
+  <meta name="twitter:description" content="Explore LoveDoLove's automatically updated public GitHub repositories: developer tools, Cloudflare utilities, AI coding-agent tooling and automation.">
   <meta name="twitter:image" content="https://lovedolove.qzz.io/social-preview.jpg">
+  <meta name="twitter:image:alt" content="LoveDoLove Open Source Projects showcase">
   <link rel="icon" type="image/png" href="/icon.png">
   <link rel="stylesheet" href="/style.min.css">
-  <title>Open Source Projects · LoveDoLove</title>
+  <title>LoveDoLove Open Source Projects | GitHub Repository Catalog</title>
+  <!-- catalog:structured-data -->
+  <noscript><style>#filters,#theme,#copy-markdown{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#catalog">Skip to project catalog</a>
@@ -48,18 +54,18 @@
     <aside class="stats-panel" aria-label="Catalog statistics">
       <div class="stats-head"><span aria-hidden="true">◈</span> CATALOG SNAPSHOT <span class="live-dot"></span></div>
       <dl class="stats">
-        <div><dt>Public repositories</dt><dd id="stat-projects">—</dd></div>
-        <div><dt>Original repositories</dt><dd id="stat-originals">—</dd></div>
-        <div><dt>Forked repositories</dt><dd id="stat-forks">—</dd></div>
-        <div><dt>Known stars</dt><dd id="stat-stars">—</dd></div>
+        <div><dt>Public repositories</dt><dd id="stat-projects"><!-- catalog:projects -->—<!-- /catalog:projects --></dd></div>
+        <div><dt>Original repositories</dt><dd id="stat-originals"><!-- catalog:originals -->—<!-- /catalog:originals --></dd></div>
+        <div><dt>Forked repositories</dt><dd id="stat-forks"><!-- catalog:forks -->—<!-- /catalog:forks --></dd></div>
+        <div><dt>Known stars</dt><dd id="stat-stars"><!-- catalog:stars -->—<!-- /catalog:stars --></dd></div>
       </dl>
-      <p id="snapshot-note">Loading the latest saved metadata…</p>
+      <p id="snapshot-note"><!-- catalog:snapshot -->Loading the latest saved metadata…<!-- /catalog:snapshot --></p>
     </aside>
   </section>
   <section id="catalog" class="catalog" aria-labelledby="catalog-title">
     <div class="section-head">
       <div><p class="eyebrow">BROWSE THE COLLECTION</p><h2 id="catalog-title">Project index</h2></div>
-      <p id="result-count" role="status" aria-live="polite">Loading projects…</p>
+      <p id="result-count" role="status" aria-live="polite"><!-- catalog:results -->Loading projects…<!-- /catalog:results --></p>
     </div>
     <form class="filters" id="filters" role="search" aria-label="Filter repositories">
       <label class="search-field" for="search"><span>Search projects</span><div class="search-input"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search name, topic, or description…" autocomplete="off"></div></label>
@@ -69,12 +75,12 @@
       <label for="sort"><span>Sort by</span><select id="sort"><option value="recommended">Active originals first</option><option value="stars">Most stars</option><option value="updated">Recently updated</option><option value="name">Name A–Z</option></select></label>
       <button type="button" class="clear" id="clear-filters" hidden>Clear filters</button>
     </form>
-    <div id="metadata-warning" class="notice" hidden></div>
+    <!-- catalog:warning --><div id="metadata-warning" class="notice" hidden></div><!-- /catalog:warning -->
     <div id="projects-container" class="project-container" aria-label="Project list">
-      <div class="state loading" role="status">Loading projects…</div>
+      <!-- catalog:cards --><div class="state loading" role="status">Loading projects…</div><!-- /catalog:cards -->
     </div>
     <div class="show-more" id="more-wrap" hidden><button type="button" class="button secondary" id="show-more">Show more projects</button></div>
-    <noscript><p class="notice">JavaScript is needed for filtering. Browse the <a href="https://github.com/LoveDoLove?tab=repositories">GitHub repositories</a> directly, or request the catalog with <code>Accept: text/markdown</code>.</p></noscript>
+    <noscript><p class="notice">You can browse the full saved catalog and follow repository links without JavaScript. Enable JavaScript for filtering and copying Markdown, or request the catalog with <code>Accept: text/markdown</code>.</p></noscript>
   </section>
 </main>
 <footer class="shell footer">
@@ -82,6 +88,7 @@
   <p>Automatically discovered from GitHub · Served on Cloudflare Workers</p>
   <a href="https://github.com/LoveDoLove/open-source-projects/issues" target="_blank" rel="noopener noreferrer">Report a problem <span aria-hidden="true">↗</span></a>
 </footer>
+<!-- catalog:snapshot-json -->
 <script type="module" src="/index.min.js"></script>
 </body>
 </html>
