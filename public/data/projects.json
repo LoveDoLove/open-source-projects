@@ -71,7 +71,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cf-best-domain",
@@ -105,7 +105,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cf-redirect-worker",
@@ -130,7 +130,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cloudflare-edge-commander",
@@ -165,7 +165,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cloudflare-load-balancer",
@@ -193,7 +193,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cloudflare-smart-cache",
@@ -222,7 +222,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cloudflare-smart-tools",
@@ -258,7 +258,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "cloudreve-freebsd",
@@ -286,7 +286,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "CS_CommonUtilities",
@@ -323,7 +323,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "DiskManager",
@@ -340,7 +340,7 @@
             "archived": true,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "dsh-codebase-memory-mcp",
@@ -376,7 +376,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "dsh-token-saver",
@@ -405,7 +405,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "EasyKit",
@@ -435,7 +435,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "EDGE-CDN",
@@ -452,7 +452,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "Github-Action-Cleaner",
@@ -481,7 +481,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "Github-Forks-Sync-Manager",
@@ -509,7 +509,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "Github-Profile-Manager",
@@ -538,12 +538,12 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "globalnet",
             "name": "globalnet",
-            "description": "Directory of Cloudflare edge data centers (colos): interactive world map, searchable table, nearest-colo pages, JSON API, and first-party D1 pageview stats, served as a static site on Cloudflare Workers.",
+            "description": "Interactive Cloudflare edge network explorer with a world map, searchable data center directory, serving-edge diagnostics, JSON/CSV exports, and traffic analytics.",
             "html_url": "https://github.com/LoveDoLove/globalnet",
             "homepage": "https://globalnet.loc.cc",
             "stargazers_count": 1,
@@ -553,22 +553,28 @@
               "cloudflare-d1",
               "cloudflare-workers",
               "colo",
+              "csv-export",
               "data-center",
-              "directory",
               "edge-computing",
               "edge-network",
               "iata-codes",
+              "interactive-map",
+              "javascript",
               "json-api",
+              "network-diagnostics",
+              "network-visualization",
+              "serverless",
               "static-site",
+              "web-analytics",
               "world-map"
             ],
-            "updated_at": "2026-12-17T12:55:03Z",
+            "updated_at": "2027-01-01T07:23:27Z",
             "language": "JavaScript",
             "license": null,
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "LDLWinToolBox",
@@ -599,14 +605,14 @@
             "archived": true,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "LoveDoLove",
             "name": "LoveDoLove",
             "description": "Software developer portfolio and GitHub profile of Chong Jun Xiang, showcasing full-stack, frontend, .NET, cloud and open-source projects.",
             "html_url": "https://github.com/LoveDoLove/LoveDoLove",
-            "homepage": "https://portfolio.lovedolove.qzz.io/",
+            "homepage": "https://lovedolove.hidns.co",
             "stargazers_count": 5,
             "forks_count": 0,
             "topics": [
@@ -624,13 +630,13 @@
               "typescript",
               "web-development"
             ],
-            "updated_at": "2027-01-01T05:08:24Z",
+            "updated_at": "2027-01-01T06:06:33Z",
             "language": "Astro",
             "license": null,
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "memos-freebsd",
@@ -659,7 +665,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "NetMaster",
@@ -676,7 +682,7 @@
             "archived": true,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "open-source-projects",
@@ -704,7 +710,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "panindex-freebsd",
@@ -731,7 +737,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "Project-Memory-Agent",
@@ -762,7 +768,7 @@
             "archived": true,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "RemoteRun",
@@ -796,7 +802,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "SetEdit-LoveDoLove-Documentation",
@@ -827,7 +833,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "SuperGit-Tools",
@@ -861,7 +867,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "TpLinkFirmwareDirectory",
@@ -895,7 +901,7 @@
             "archived": true,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "Veyra",
@@ -933,7 +939,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "VueXpressPro",
@@ -950,7 +956,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "VueXpressPro-Backend",
@@ -967,7 +973,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "VueXpressPro-Frontend",
@@ -984,7 +990,7 @@
             "archived": true,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           },
           {
             "repo": "YoutubeSourceCodes",
@@ -1001,7 +1007,7 @@
             "archived": false,
             "fork": false,
             "metadata_status": "current",
-            "fetched_at": "2027-01-01T05:47:01.801Z"
+            "fetched_at": "2027-01-02T05:13:52.910Z"
           }
         ]
       }
